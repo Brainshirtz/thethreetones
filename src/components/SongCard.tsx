@@ -5,15 +5,16 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ThumbsUp, ThumbsDown, MessageSquare, ExternalLink, Trash2, Music2 } from "lucide-react";
+import { ThumbsUp, ThumbsDown, MessageSquare, FileText, ExternalLink, Trash2, Music2 } from "lucide-react";
 import { toast } from "sonner";
 import { STATUSES, score } from "@/lib/song-options";
 import { cn } from "@/lib/utils";
+import { SongSheet } from "@/components/SongSheet";
 
 export type SongRow = {
   id: string; title: string; artist: string; song_key: string | null; genre: string | null;
   arrangement: string[]; notes: string | null; artwork_url: string | null; preview_url: string | null;
-  external_url: string | null; status: string; created_at: string; suggested_by: string;
+  external_url: string | null; lyrics: string | null; chords: string | null; status: string; created_at: string; suggested_by: string;
   profiles: { display_name: string } | null;
   votes: { user_id: string; value: number }[];
   comments: { id: string; body: string; created_at: string; user_id: string; profiles: { display_name: string } | null }[];
@@ -22,6 +23,7 @@ export type SongRow = {
 export function SongCard({ song, userId, bandId }: { song: SongRow; userId: string; bandId: string }) {
   const qc = useQueryClient();
   const [showComments, setShowComments] = useState(false);
+  const [showSheet, setShowSheet] = useState(false);
   const [text, setText] = useState("");
   const refresh = () => qc.invalidateQueries({ queryKey: ["songs", bandId] });
   const mine = song.votes.find((v) => v.user_id === userId)?.value ?? 0;
@@ -84,11 +86,13 @@ export function SongCard({ song, userId, bandId }: { song: SongRow; userId: stri
               <SelectContent>{STATUSES.map((s) => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}</SelectContent>
             </Select>
             <Button size="sm" variant="ghost" onClick={() => setShowComments(!showComments)}><MessageSquare className="mr-1 h-4 w-4" />{song.comments.length} reacties</Button>
+            <Button size="sm" variant="ghost" onClick={() => setShowSheet(!showSheet)}><FileText className="mr-1 h-4 w-4" />Tekst & akkoorden</Button>
             {song.external_url && <Button size="sm" variant="ghost" asChild><a href={song.external_url} target="_blank" rel="noreferrer"><ExternalLink className="mr-1 h-4 w-4" />Beluisteren</a></Button>}
             {song.suggested_by === userId && <Button size="sm" variant="ghost" onClick={remove} aria-label="Verwijderen"><Trash2 className="h-4 w-4" /></Button>}
           </div>
         </div>
       </div>
+      {showSheet && <SongSheet id={song.id} title={song.title} artist={song.artist} songKey={song.song_key} lyrics={song.lyrics} chords={song.chords} onSaved={refresh} />}
       {showComments && (
         <div className="mt-4 border-t border-border pt-3">
           <ul className="space-y-2">
