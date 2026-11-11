@@ -161,7 +161,8 @@ function BandHome({ userId, band }: { userId: string; band: { id: string; name: 
 
       <section className="mt-6 space-y-4">
         {songs.isLoading && <p className="text-muted-foreground">Laden…</p>}
-        {!songs.isLoading && list.length === 0 && (
+        {songs.error && <p className="text-destructive">Kon nummers niet laden: {(songs.error as Error).message}</p>}
+        {!songs.isLoading && !songs.error && list.length === 0 && (
           <div className="rounded-lg border border-dashed border-border p-10 text-center text-muted-foreground">
             Nog geen nummers. Doe het eerste voorstel!
           </div>
