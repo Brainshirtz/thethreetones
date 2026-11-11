@@ -28,3 +28,6 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Band data is scoped by `public.my_band_id()` in RLS; joining/creating a band only goes through the `join_band`/`create_band` RPCs so users can't set `band_id` themselves.
+- Song search uses the public iTunes Search API directly from the browser (no key needed).
