@@ -14,13 +14,205 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      bands: {
+        Row: {
+          created_at: string
+          created_by: string
+          id: string
+          invite_code: string
+          name: string
+        }
+        Insert: {
+          created_at?: string
+          created_by: string
+          id?: string
+          invite_code?: string
+          name: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          id?: string
+          invite_code?: string
+          name?: string
+        }
+        Relationships: []
+      }
+      comments: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          song_id: string
+          user_id: string
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          id?: string
+          song_id: string
+          user_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          song_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "comments_song_id_fkey"
+            columns: ["song_id"]
+            isOneToOne: false
+            referencedRelation: "songs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "comments_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          band_id: string | null
+          created_at: string
+          display_name: string
+          id: string
+        }
+        Insert: {
+          band_id?: string | null
+          created_at?: string
+          display_name?: string
+          id: string
+        }
+        Update: {
+          band_id?: string | null
+          created_at?: string
+          display_name?: string
+          id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profiles_band_id_fkey"
+            columns: ["band_id"]
+            isOneToOne: false
+            referencedRelation: "bands"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      songs: {
+        Row: {
+          arrangement: string[]
+          artist: string
+          artwork_url: string | null
+          band_id: string
+          created_at: string
+          external_url: string | null
+          genre: string | null
+          id: string
+          notes: string | null
+          preview_url: string | null
+          song_key: string | null
+          status: string
+          suggested_by: string
+          title: string
+        }
+        Insert: {
+          arrangement?: string[]
+          artist?: string
+          artwork_url?: string | null
+          band_id: string
+          created_at?: string
+          external_url?: string | null
+          genre?: string | null
+          id?: string
+          notes?: string | null
+          preview_url?: string | null
+          song_key?: string | null
+          status?: string
+          suggested_by: string
+          title: string
+        }
+        Update: {
+          arrangement?: string[]
+          artist?: string
+          artwork_url?: string | null
+          band_id?: string
+          created_at?: string
+          external_url?: string | null
+          genre?: string | null
+          id?: string
+          notes?: string | null
+          preview_url?: string | null
+          song_key?: string | null
+          status?: string
+          suggested_by?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "songs_band_id_fkey"
+            columns: ["band_id"]
+            isOneToOne: false
+            referencedRelation: "bands"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "songs_suggested_by_fkey"
+            columns: ["suggested_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      votes: {
+        Row: {
+          song_id: string
+          user_id: string
+          value: number
+        }
+        Insert: {
+          song_id: string
+          user_id: string
+          value: number
+        }
+        Update: {
+          song_id?: string
+          user_id?: string
+          value?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "votes_song_id_fkey"
+            columns: ["song_id"]
+            isOneToOne: false
+            referencedRelation: "songs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "votes_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      create_band: { Args: { _name: string }; Returns: string }
+      join_band: { Args: { _code: string }; Returns: string }
+      my_band_id: { Args: never; Returns: string }
     }
     Enums: {
       [_ in never]: never
