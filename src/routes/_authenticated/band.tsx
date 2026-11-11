@@ -91,7 +91,7 @@ function BandHome({ userId, band }: { userId: string; band: { id: string; name: 
     queryFn: async () => {
       const { data, error } = await supabase
         .from("songs")
-        .select("*, profiles(display_name), votes(user_id, value), comments(id, body, created_at, user_id, profiles(display_name))")
+        .select("*, profiles!songs_suggested_by_fkey(display_name), votes(user_id, value), comments(id, body, created_at, user_id, profiles!comments_user_id_fkey(display_name))")
         .eq("band_id", band.id)
         .order("created_at", { ascending: false });
       if (error) throw error;
@@ -161,7 +161,8 @@ function BandHome({ userId, band }: { userId: string; band: { id: string; name: 
 
       <section className="mt-6 space-y-4">
         {songs.isLoading && <p className="text-muted-foreground">Laden…</p>}
-        {!songs.isLoading && list.length === 0 && (
+        {songs.error && <p className="text-destructive">Kon nummers niet laden: {(songs.error as Error).message}</p>}
+        {!songs.isLoading && !songs.error && list.length === 0 && (
           <div className="rounded-lg border border-dashed border-border p-10 text-center text-muted-foreground">
             Nog geen nummers. Doe het eerste voorstel!
           </div>
