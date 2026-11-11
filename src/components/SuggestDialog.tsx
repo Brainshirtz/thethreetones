@@ -1,0 +1,106 @@
+import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Plus, Search, Loader2 } from "lucide-react";
+import { toast } from "sonner";
+import { ARRANGEMENTS, GENRES, KEYS, searchSongs, type SearchHit } from "@/lib/song-options";
+import { cn } from "@/lib/utils";
+
+export function SuggestDialog({ bandId, userId }: { bandId: string; userId: string }) {
+  const qc = useQueryClient();
+  const [open, setOpen] = useState(false);
+  const [q, setQ] = useState("");
+  const [hits, setHits] = useState<SearchHit[]>([]);
+  const [searching, setSearching] = useState(false);
+  const [f, setF] = useState({ title: "", artist: "", song_key: "", genre: "", arrangement: [] as string[], notes: "", artwork_url: "", preview_url: "", external_url: "" });
+
+  async function doSearch(e?: React.FormEvent) {
+    e?.preventDefault();
+    if (!q.trim()) return;
+    setSearching(true);
+    try { setHits(await searchSongs(q)); } catch { toast.error("Zoeken mislukt"); }
+    setSearching(false);
+  }
+  function pick(h: SearchHit) {
+    setF({ ...f, title: h.title, artist: h.artist, artwork_url: h.artwork ?? "", preview_url: h.preview ?? "", external_url: h.url ?? "" });
+    setHits([]);
+  }
+  function toggle(a: string) {
+    setF({ ...f, arrangement: f.arrangement.includes(a) ? f.arrangement.filter((x) => x !== a) : [...f.arrangement, a] });
+  }
+  async function save() {
+    const { error } = await supabase.from("songs").insert({
+      band_id: bandId, suggested_by: userId, title: f.title.trim(), artist: f.artist.trim(),
+      song_key: f.song_key || null, genre: f.genre || null, arrangement: f.arrangement, notes: f.notes || null,
+      artwork_url: f.artwork_url || null, preview_url: f.preview_url || null, external_url: f.external_url || null,
+    });
+    if (error) { toast.error(error.message); return; }
+    toast.success("Nummer voorgesteld!");
+    qc.invalidateQueries({ queryKey: ["songs", bandId] });
+    setOpen(false); setQ(""); setHits([]);
+    setF({ title: "", artist: "", song_key: "", genre: "", arrangement: [], notes: "", artwork_url: "", preview_url: "", external_url: "" });
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild><Button><Plus className="mr-2 h-4 w-4" />Nummer voorstellen</Button></DialogTrigger>
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+        <DialogHeader><DialogTitle className="font-display text-3xl">Nummer voorstellen</DialogTitle></DialogHeader>
+        <form onSubmit={doSearch} className="flex gap-2">
+          <Input placeholder="Zoek online op titel of artiest…" value={q} onChange={(e) => setQ(e.target.value)} />
+          <Button type="submit" variant="secondary" size="icon" aria-label="Zoeken">{searching ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}</Button>
+        </form>
+        {hits.length > 0 && (
+          <ul className="max-h-60 space-y-1 overflow-y-auto rounded-md border border-border p-1">
+            {hits.map((h) => (
+              <li key={h.id}>
+                <button type="button" onClick={() => pick(h)} className="flex w-full items-center gap-3 rounded p-2 text-left hover:bg-secondary">
+                  {h.artwork && <img src={h.artwork} alt="" className="h-10 w-10 rounded" />}
+                  <span className="min-w-0"><span className="block truncate font-medium">{h.title}</span><span className="block truncate text-xs text-muted-foreground">{h.artist}</span></span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className="grid grid-cols-2 gap-3">
+          <div className="col-span-2 sm:col-span-1"><Label>Titel *</Label><Input value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></div>
+          <div className="col-span-2 sm:col-span-1"><Label>Artiest</Label><Input value={f.artist} onChange={(e) => setF({ ...f, artist: e.target.value })} /></div>
+          <div>
+            <Label>Toonsoort</Label>
+            <Select value={f.song_key} onValueChange={(v) => setF({ ...f, song_key: v })}>
+              <SelectTrigger><SelectValue placeholder="Kies…" /></SelectTrigger>
+              <SelectContent>{KEYS.map((k) => <SelectItem key={k} value={k}>{k.endsWith("m") ? `${k.slice(0, -1)} mineur` : `${k} majeur`}</SelectItem>)}</SelectContent>
+            </Select>
+          </div>
+          <div>
+            <Label>Type</Label>
+            <Select value={f.genre} onValueChange={(v) => setF({ ...f, genre: v })}>
+              <SelectTrigger><SelectValue placeholder="Kies…" /></SelectTrigger>
+              <SelectContent>{GENRES.map((g) => <SelectItem key={g} value={g}>{g}</SelectItem>)}</SelectContent>
+            </Select>
+          </div>
+        </div>
+        <div>
+          <Label>Uitvoering</Label>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {ARRANGEMENTS.map((a) => (
+              <button type="button" key={a} onClick={() => toggle(a)}
+                className={cn("rounded-full border px-3 py-1 text-sm", f.arrangement.includes(a) ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground hover:text-foreground")}>
+                {a}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div><Label>Toelichting</Label><Textarea placeholder="Waarom dit nummer? Ideeën voor de uitvoering…" value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} /></div>
+        <div><Label>Link (YouTube, Spotify…)</Label><Input value={f.external_url} onChange={(e) => setF({ ...f, external_url: e.target.value })} /></div>
+        <Button onClick={save} disabled={!f.title.trim()}>Voorstel plaatsen</Button>
+      </DialogContent>
+    </Dialog>
+  );
+}
