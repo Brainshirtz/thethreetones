@@ -47,7 +47,13 @@ function AuthPage() {
       if (error) toast.error(error.message); else setSent(true);
     } else {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) toast.error("Inloggen mislukt: " + error.message);
+      if (error) {
+        if (error.message.toLowerCase().includes("invalid login")) {
+          toast.error("Onjuist e-mailadres of wachtwoord. Nog geen account? Klik onderaan op 'Maak er een'.");
+        } else if (error.message.toLowerCase().includes("not confirmed")) {
+          toast.error("Je e-mail is nog niet bevestigd. Klik op de link in de bevestigingsmail.");
+        } else toast.error("Inloggen mislukt: " + error.message);
+      }
     }
     setBusy(false);
   }
@@ -61,6 +67,9 @@ function AuthPage() {
     <main className="flex min-h-screen items-center justify-center px-4">
       <div className="w-full max-w-sm rounded-lg border border-border bg-card p-6">
         <h1 className="font-display text-4xl text-primary">{mode === "in" ? "Inloggen" : "Account maken"}</h1>
+        {mode === "in" && !sent && (
+          <p className="mt-2 text-sm text-muted-foreground">Nieuw? Maak eerst een account via de link onderaan.</p>
+        )}
         {sent ? (
           <p className="mt-4 text-sm text-muted-foreground">Check je e-mail en klik op de bevestigingslink om je account te activeren.</p>
         ) : (
