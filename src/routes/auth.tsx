@@ -67,9 +67,10 @@ function AuthPage() {
     <main className="flex min-h-screen items-center justify-center px-4">
       <div className="w-full max-w-sm rounded-lg border border-border bg-card p-6">
         <h1 className="font-display text-4xl text-primary">{mode === "in" ? "Inloggen" : "Account maken"}</h1>
-        {mode === "in" && !sent && (
-          <p className="mt-2 text-sm text-muted-foreground">Nieuw? Maak eerst een account via de link onderaan.</p>
-        )}
+        <div className="mt-4 grid grid-cols-2 gap-2">
+          <Button type="button" variant={mode === "in" ? "default" : "outline"} onClick={() => { setMode("in"); setSent(false); }}>Inloggen</Button>
+          <Button type="button" variant={mode === "up" ? "default" : "outline"} onClick={() => { setMode("up"); setSent(false); }}>Nieuw account</Button>
+        </div>
         {sent ? (
           <p className="mt-4 text-sm text-muted-foreground">Check je e-mail en klik op de bevestigingslink om je account te activeren.</p>
         ) : (
