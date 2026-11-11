@@ -40,7 +40,7 @@ export function SuggestDialog({ bandId, userId }: { bandId: string; userId: stri
       song_key: f.song_key || null, genre: f.genre || null, arrangement: f.arrangement, notes: f.notes || null,
       artwork_url: f.artwork_url || null, preview_url: f.preview_url || null, external_url: f.external_url || null,
     });
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success("Nummer voorgesteld!");
     qc.invalidateQueries({ queryKey: ["songs", bandId] });
     setOpen(false); setQ(""); setHits([]);

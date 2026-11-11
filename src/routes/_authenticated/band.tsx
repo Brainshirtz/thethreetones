@@ -52,12 +52,12 @@ function NoBand() {
   const [code, setCode] = useState("");
   async function create() {
     const { error } = await supabase.rpc("create_band", { _name: name });
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     qc.invalidateQueries({ queryKey: ["me"] });
   }
   async function join() {
     const { error } = await supabase.rpc("join_band", { _code: code });
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     qc.invalidateQueries({ queryKey: ["me"] });
   }
   return (
