@@ -112,10 +112,12 @@ export type Database = {
           artist: string
           artwork_url: string | null
           band_id: string
+          chords: string | null
           created_at: string
           external_url: string | null
           genre: string | null
           id: string
+          lyrics: string | null
           notes: string | null
           preview_url: string | null
           song_key: string | null
@@ -128,10 +130,12 @@ export type Database = {
           artist?: string
           artwork_url?: string | null
           band_id: string
+          chords?: string | null
           created_at?: string
           external_url?: string | null
           genre?: string | null
           id?: string
+          lyrics?: string | null
           notes?: string | null
           preview_url?: string | null
           song_key?: string | null
@@ -144,10 +148,12 @@ export type Database = {
           artist?: string
           artwork_url?: string | null
           band_id?: string
+          chords?: string | null
           created_at?: string
           external_url?: string | null
           genre?: string | null
           id?: string
+          lyrics?: string | null
           notes?: string | null
           preview_url?: string | null
           song_key?: string | null
