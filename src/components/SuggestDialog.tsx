@@ -7,18 +7,20 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Search, Loader2 } from "lucide-react";
+import { Plus, Search, Loader2, Pencil } from "lucide-react";
 import { toast } from "sonner";
 import { ARRANGEMENTS, GENRES, KEYS, searchSongs, type SearchHit } from "@/lib/song-options";
 import { cn } from "@/lib/utils";
+import type { SongRow } from "@/components/SongCard";
 
-export function SuggestDialog({ bandId, userId }: { bandId: string; userId: string }) {
+export function SuggestDialog({ bandId, userId, song }: { bandId: string; userId: string; song?: SongRow }) {
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
   const [hits, setHits] = useState<SearchHit[]>([]);
   const [searching, setSearching] = useState(false);
-  const [f, setF] = useState({ title: "", artist: "", song_key: "", genre: "", arrangement: [] as string[], notes: "", artwork_url: "", preview_url: "", external_url: "" });
+  const init = () => ({ title: song?.title ?? "", artist: song?.artist ?? "", song_key: song?.song_key ?? "", genre: song?.genre ?? "", arrangement: song?.arrangement ?? ([] as string[]), notes: song?.notes ?? "", artwork_url: song?.artwork_url ?? "", preview_url: song?.preview_url ?? "", external_url: song?.external_url ?? "" });
+  const [f, setF] = useState(init);
 
   async function doSearch(e?: React.FormEvent) {
     e?.preventDefault();
@@ -35,23 +37,28 @@ export function SuggestDialog({ bandId, userId }: { bandId: string; userId: stri
     setF({ ...f, arrangement: f.arrangement.includes(a) ? f.arrangement.filter((x) => x !== a) : [...f.arrangement, a] });
   }
   async function save() {
-    const { error } = await supabase.from("songs").insert({
-      band_id: bandId, suggested_by: userId, title: f.title.trim(), artist: f.artist.trim(),
+    const fields = {
+      title: f.title.trim(), artist: f.artist.trim(),
       song_key: f.song_key || null, genre: f.genre || null, arrangement: f.arrangement, notes: f.notes || null,
       artwork_url: f.artwork_url || null, preview_url: f.preview_url || null, external_url: f.external_url || null,
-    });
+    };
+    const { error } = song
+      ? await supabase.from("songs").update(fields).eq("id", song.id)
+      : await supabase.from("songs").insert({ ...fields, band_id: bandId, suggested_by: userId });
     if (error) { toast.error(error.message); return; }
-    toast.success("Nummer voorgesteld!");
+    toast.success(song ? "Nummer bijgewerkt!" : "Nummer voorgesteld!");
     qc.invalidateQueries({ queryKey: ["songs", bandId] });
     setOpen(false); setQ(""); setHits([]);
-    setF({ title: "", artist: "", song_key: "", genre: "", arrangement: [], notes: "", artwork_url: "", preview_url: "", external_url: "" });
+    if (!song) setF(init());
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild><Button><Plus className="mr-2 h-4 w-4" />Nummer voorstellen</Button></DialogTrigger>
+    <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (o && song) setF(init()); }}>
+      <DialogTrigger asChild>{song
+        ? <Button size="sm" variant="ghost"><Pencil className="mr-1 h-4 w-4" />Bewerken</Button>
+        : <Button><Plus className="mr-2 h-4 w-4" />Nummer voorstellen</Button>}</DialogTrigger>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
-        <DialogHeader><DialogTitle className="font-display text-3xl">Nummer voorstellen</DialogTitle></DialogHeader>
+        <DialogHeader><DialogTitle className="font-display text-3xl">{song ? "Nummer bewerken" : "Nummer voorstellen"}</DialogTitle></DialogHeader>
         <form onSubmit={doSearch} className="flex gap-2">
           <Input placeholder="Zoek online op titel of artiest…" value={q} onChange={(e) => setQ(e.target.value)} />
           <Button type="submit" variant="secondary" size="icon" aria-label="Zoeken">{searching ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}</Button>
@@ -99,7 +106,7 @@ export function SuggestDialog({ bandId, userId }: { bandId: string; userId: stri
         </div>
         <div><Label>Toelichting</Label><Textarea placeholder="Waarom dit nummer? Ideeën voor de uitvoering…" value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} /></div>
         <div><Label>Link (YouTube, Spotify…)</Label><Input value={f.external_url} onChange={(e) => setF({ ...f, external_url: e.target.value })} /></div>
-        <Button onClick={save} disabled={!f.title.trim()}>Voorstel plaatsen</Button>
+        <Button onClick={save} disabled={!f.title.trim()}>{song ? "Wijzigingen opslaan" : "Voorstel plaatsen"}</Button>
       </DialogContent>
     </Dialog>
   );
