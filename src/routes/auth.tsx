@@ -75,12 +75,12 @@ function AuthPage() {
           <p className="mt-4 text-sm text-muted-foreground">Check je e-mail en klik op de bevestigingslink om je account te activeren.</p>
         ) : (
           <>
-            <form onSubmit={submit} className="mt-4 space-y-3">
+            <form onSubmit={submit} className="mt-4 space-y-3" autoComplete="on">
               {mode === "up" && (
-                <div><Label htmlFor="n">Naam</Label><Input id="n" required value={name} onChange={(e) => setName(e.target.value)} /></div>
+                <div><Label htmlFor="n">Naam</Label><Input id="n" name="name" autoComplete="name" required value={name} onChange={(e) => setName(e.target.value)} /></div>
               )}
-              <div><Label htmlFor="e">E-mail</Label><Input id="e" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></div>
-              <div><Label htmlFor="p">Wachtwoord</Label><Input id="p" type="password" minLength={6} required value={password} onChange={(e) => setPassword(e.target.value)} /></div>
+              <div><Label htmlFor="e">E-mail</Label><Input id="e" name="email" type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} /></div>
+              <div><Label htmlFor="p">Wachtwoord</Label><Input id="p" name="password" type="password" autoComplete={mode === "in" ? "current-password" : "new-password"} minLength={6} required value={password} onChange={(e) => setPassword(e.target.value)} /></div>
               <Button className="w-full" disabled={busy}>{mode === "in" ? "Inloggen" : "Account maken"}</Button>
             </form>
             <div className="my-4 text-center text-xs text-muted-foreground">of</div>
