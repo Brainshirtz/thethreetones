@@ -44,7 +44,7 @@ function AuthPage() {
         email, password,
         options: { emailRedirectTo: window.location.origin + "/band", data: { display_name: name } },
       });
-      if (error) toast.error(error.message); else setSent(true);
+      if (error) toast.error(error.message); else toast.success("Account aangemaakt!");
     } else {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) {
