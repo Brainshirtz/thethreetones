@@ -89,7 +89,7 @@ export function SongCard({ song, userId, bandId }: { song: SongRow; userId: stri
             <Button size="sm" variant="ghost" onClick={() => setShowComments(!showComments)}><MessageSquare className="mr-1 h-4 w-4" />{song.comments.length} reacties</Button>
             <Button size="sm" variant="ghost" onClick={() => setShowSheet(!showSheet)}><FileText className="mr-1 h-4 w-4" />Tekst & akkoorden</Button>
             {song.external_url && <Button size="sm" variant="ghost" asChild><a href={song.external_url} target="_blank" rel="noreferrer"><ExternalLink className="mr-1 h-4 w-4" />Beluisteren</a></Button>}
-            <SuggestDialog bandId={bandId} userId={userId} song={song} />
+            {song.suggested_by === userId && <SuggestDialog bandId={bandId} userId={userId} song={song} />}
             {song.suggested_by === userId && <Button size="sm" variant="ghost" onClick={remove} aria-label="Verwijderen"><Trash2 className="h-4 w-4" /></Button>}
           </div>
         </div>

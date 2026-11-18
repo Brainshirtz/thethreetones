@@ -15,6 +15,13 @@
       "when": 1794411807914,
       "tag": "0001_song_lyrics_chords",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795014533453,
+      "tag": "0002_songs_metadata_owner_only",
+      "breakpoints": true
     }
   ]
 }
