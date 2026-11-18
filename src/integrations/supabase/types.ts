@@ -122,7 +122,7 @@ export type Database = {
           preview_url: string | null
           song_key: string | null
           status: string
-          suggested_by: string
+          suggested_by: string | null
           title: string
         }
         Insert: {
@@ -140,7 +140,7 @@ export type Database = {
           preview_url?: string | null
           song_key?: string | null
           status?: string
-          suggested_by: string
+          suggested_by?: string | null
           title: string
         }
         Update: {
@@ -158,7 +158,7 @@ export type Database = {
           preview_url?: string | null
           song_key?: string | null
           status?: string
-          suggested_by?: string
+          suggested_by?: string | null
           title?: string
         }
         Relationships: [

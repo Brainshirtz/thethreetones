@@ -15,7 +15,7 @@ import { SuggestDialog } from "@/components/SuggestDialog";
 export type SongRow = {
   id: string; title: string; artist: string; song_key: string | null; genre: string | null;
   arrangement: string[]; notes: string | null; artwork_url: string | null; preview_url: string | null;
-  external_url: string | null; lyrics: string | null; chords: string | null; status: string; created_at: string; suggested_by: string;
+  external_url: string | null; lyrics: string | null; chords: string | null; status: string; created_at: string; suggested_by: string | null;
   profiles: { display_name: string } | null;
   votes: { user_id: string; value: number }[];
   comments: { id: string; body: string; created_at: string; user_id: string; profiles: { display_name: string } | null }[];
@@ -64,7 +64,7 @@ export function SongCard({ song, userId, bandId }: { song: SongRow; userId: stri
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div className="min-w-0">
               <h3 className="truncate text-xl font-semibold text-card-foreground">{song.title}</h3>
-              <p className="text-sm text-muted-foreground">{song.artist || "Onbekende artiest"} · voorgesteld door {song.profiles?.display_name ?? "?"}</p>
+              <p className="text-sm text-muted-foreground">{song.artist || "Onbekende artiest"} · voorgesteld door {song.profiles?.display_name ?? "Voormalig bandlid"}</p>
             </div>
             <div className="flex items-center gap-1">
               <Button size="sm" variant={mine === 1 ? "default" : "outline"} onClick={() => vote(1)} aria-label="Duim omhoog"><ThumbsUp className="mr-1 h-4 w-4" />{up}</Button>
