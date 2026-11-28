@@ -22,7 +22,7 @@ export type SongRow = {
   comments: { id: string; body: string; created_at: string; user_id: string; profiles: { display_name: string } | null }[];
 };
 
-export function SongCard({ song, userId, bandId }: { song: SongRow; userId: string; bandId: string }) {
+export function SongCard({ song, userId, bandId, isLeader = false }: { song: SongRow; userId: string; bandId: string; isLeader?: boolean }) {
   const qc = useQueryClient();
   const [showComments, setShowComments] = useState(false);
   const [showSheet, setShowSheet] = useState(false);
@@ -85,7 +85,7 @@ export function SongCard({ song, userId, bandId }: { song: SongRow; userId: stri
           {song.notes && <p className="mt-2 whitespace-pre-wrap text-sm text-card-foreground">{song.notes}</p>}
           {song.preview_url && <AudioPreview src={song.preview_url} title={song.title} />}
           <div className="mt-3 flex flex-wrap items-center gap-2">
-            <Select value={song.status} onValueChange={setStatus}>
+            <Select value={song.status} onValueChange={setStatus} disabled={!isLeader}>
               <SelectTrigger className="h-8 w-44 text-xs"><SelectValue /></SelectTrigger>
               <SelectContent>{STATUSES.map((s) => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}</SelectContent>
             </Select>

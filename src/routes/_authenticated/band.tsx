@@ -81,7 +81,7 @@ function NoBand() {
   );
 }
 
-function BandHome({ userId, band }: { userId: string; band: { id: string; name: string; invite_code: string } }) {
+function BandHome({ userId, band }: { userId: string; band: { id: string; name: string; invite_code: string; created_by: string } }) {
   const [status, setStatus] = useState("actief");
   const [genre, setGenre] = useState("alle");
   const [sort, setSort] = useState("score");
@@ -167,7 +167,7 @@ function BandHome({ userId, band }: { userId: string; band: { id: string; name: 
             Nog geen nummers. Doe het eerste voorstel!
           </div>
         )}
-        {list.map((s) => <SongCard key={s.id} song={s} userId={userId} bandId={band.id} />)}
+        {list.map((s) => <SongCard key={s.id} song={s} userId={userId} bandId={band.id} isLeader={band.created_by === userId} />)}
       </section>
     </main>
   );
