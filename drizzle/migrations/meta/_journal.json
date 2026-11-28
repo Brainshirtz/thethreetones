@@ -36,6 +36,13 @@
       "when": 1795875013426,
       "tag": "0004_strong_invite_codes",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795875169174,
+      "tag": "0005_votes_allow_doubt",
+      "breakpoints": true
     }
   ]
 }

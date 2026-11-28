@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ThumbsUp, ThumbsDown, MessageSquare, FileText, ExternalLink, Trash2, Music2 } from "lucide-react";
+import { ThumbsUp, ThumbsDown, Hand, MessageSquare, FileText, ExternalLink, Trash2, Music2 } from "lucide-react";
 import { toast } from "sonner";
 import { STATUSES, score } from "@/lib/song-options";
 import { cn } from "@/lib/utils";
@@ -27,11 +27,12 @@ export function SongCard({ song, userId, bandId }: { song: SongRow; userId: stri
   const [showSheet, setShowSheet] = useState(false);
   const [text, setText] = useState("");
   const refresh = () => qc.invalidateQueries({ queryKey: ["songs", bandId] });
-  const mine = song.votes.find((v) => v.user_id === userId)?.value ?? 0;
+  const mine = song.votes.find((v) => v.user_id === userId)?.value;
   const up = song.votes.filter((v) => v.value === 1).length;
+  const doubt = song.votes.filter((v) => v.value === 0).length;
   const down = song.votes.filter((v) => v.value === -1).length;
 
-  async function vote(value: 1 | -1) {
+  async function vote(value: 1 | 0 | -1) {
     const { error } = mine === value
       ? await supabase.from("votes").delete().eq("song_id", song.id).eq("user_id", userId)
       : await supabase.from("votes").upsert({ song_id: song.id, user_id: userId, value });
@@ -68,6 +69,7 @@ export function SongCard({ song, userId, bandId }: { song: SongRow; userId: stri
             </div>
             <div className="flex items-center gap-1">
               <Button size="sm" variant={mine === 1 ? "default" : "outline"} onClick={() => vote(1)} aria-label="Duim omhoog"><ThumbsUp className="mr-1 h-4 w-4" />{up}</Button>
+              <Button size="sm" variant={mine === 0 ? "secondary" : "outline"} className={cn(mine === 0 && "ring-2 ring-primary")} onClick={() => vote(0)} aria-label="Twijfel" title="Twijfel"><Hand className="mr-1 h-4 w-4 -rotate-90" />{doubt}</Button>
               <Button size="sm" variant={mine === -1 ? "destructive" : "outline"} onClick={() => vote(-1)} aria-label="Duim omlaag"><ThumbsDown className="mr-1 h-4 w-4" />{down}</Button>
               <span className={cn("ml-1 w-8 text-center font-display text-2xl", score(song.votes) > 0 ? "text-success" : score(song.votes) < 0 ? "text-destructive" : "text-muted-foreground")}>
                 {score(song.votes) > 0 ? "+" : ""}{score(song.votes)}
