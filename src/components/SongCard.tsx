@@ -11,6 +11,7 @@ import { STATUSES, score } from "@/lib/song-options";
 import { cn } from "@/lib/utils";
 import { SongSheet } from "@/components/SongSheet";
 import { SuggestDialog } from "@/components/SuggestDialog";
+import { AudioPreview } from "@/components/AudioPreview";
 
 export type SongRow = {
   id: string; title: string; artist: string; song_key: string | null; genre: string | null;
@@ -82,7 +83,7 @@ export function SongCard({ song, userId, bandId }: { song: SongRow; userId: stri
             {song.arrangement.map((a) => <Badge key={a} variant="outline">{a}</Badge>)}
           </div>
           {song.notes && <p className="mt-2 whitespace-pre-wrap text-sm text-card-foreground">{song.notes}</p>}
-          {song.preview_url && <audio controls preload="none" src={song.preview_url} className="mt-3 h-8 w-full max-w-sm" />}
+          {song.preview_url && <AudioPreview src={song.preview_url} title={song.title} />}
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <Select value={song.status} onValueChange={setStatus}>
               <SelectTrigger className="h-8 w-44 text-xs"><SelectValue /></SelectTrigger>
