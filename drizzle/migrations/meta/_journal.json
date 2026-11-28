@@ -29,6 +29,13 @@
       "when": 1795015990141,
       "tag": "0003_songs_keep_on_user_delete",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795875013426,
+      "tag": "0004_strong_invite_codes",
+      "breakpoints": true
     }
   ]
 }
