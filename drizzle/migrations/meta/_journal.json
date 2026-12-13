@@ -50,6 +50,13 @@
       "when": 1795882090316,
       "tag": "0006_songs_status_leader_only",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797164417055,
+      "tag": "0007_band_setlists_and_chart_preferences",
+      "breakpoints": true
     }
   ]
 }

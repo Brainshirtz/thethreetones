@@ -22,6 +22,7 @@ export type Database = {
           invite_code: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by: string
@@ -38,6 +39,36 @@ export type Database = {
         }
         Relationships: []
       }
+      chart_preferences: {
+        Row: {
+          capo: number
+          song_id: string
+          transpose: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          capo?: number
+          song_id: string
+          transpose?: number
+          user_id: string
+        }
+        Update: {
+          capo?: number
+          song_id?: string
+          transpose?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chart_preferences_song_id_fkey"
+            columns: ["song_id"]
+            isOneToOne: false
+            referencedRelation: "songs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       comments: {
         Row: {
           body: string
@@ -46,6 +77,7 @@ export type Database = {
           song_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           created_at?: string
@@ -84,6 +116,7 @@ export type Database = {
           display_name: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           band_id?: string | null
           created_at?: string
@@ -99,6 +132,76 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "profiles_band_id_fkey"
+            columns: ["band_id"]
+            isOneToOne: false
+            referencedRelation: "bands"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      setlist_items: {
+        Row: {
+          band_id: string
+          id: string
+          position: number
+          setlist_id: string
+          song_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          band_id: string
+          id?: string
+          position?: number
+          setlist_id: string
+          song_id: string
+        }
+        Update: {
+          band_id?: string
+          id?: string
+          position?: number
+          setlist_id?: string
+          song_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "setlist_items_setlist_id_band_id_fkey"
+            columns: ["setlist_id", "band_id"]
+            isOneToOne: false
+            referencedRelation: "setlists"
+            referencedColumns: ["id", "band_id"]
+          },
+          {
+            foreignKeyName: "setlist_items_song_id_band_id_fkey"
+            columns: ["song_id", "band_id"]
+            isOneToOne: false
+            referencedRelation: "songs"
+            referencedColumns: ["id", "band_id"]
+          },
+        ]
+      }
+      setlists: {
+        Row: {
+          band_id: string
+          created_at: string
+          id: string
+          name: string
+        }
+        ComputedFields: never
+        Insert: {
+          band_id: string
+          created_at?: string
+          id?: string
+          name: string
+        }
+        Update: {
+          band_id?: string
+          created_at?: string
+          id?: string
+          name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "setlists_band_id_fkey"
             columns: ["band_id"]
             isOneToOne: false
             referencedRelation: "bands"
@@ -125,6 +228,7 @@ export type Database = {
           suggested_by: string | null
           title: string
         }
+        ComputedFields: never
         Insert: {
           arrangement?: string[]
           artist?: string
@@ -184,6 +288,7 @@ export type Database = {
           user_id: string
           value: number
         }
+        ComputedFields: never
         Insert: {
           song_id: string
           user_id: string
@@ -218,7 +323,11 @@ export type Database = {
     Functions: {
       create_band: { Args: { _name: string }; Returns: string }
       join_band: { Args: { _code: string }; Returns: string }
-      my_band_id: { Args: never; Returns: string }
+      my_band_id: { Args: Record<PropertyKey, never>; Returns: string }
+      reorder_setlist: {
+        Args: { _item_ids: string[]; _setlist_id: string }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never

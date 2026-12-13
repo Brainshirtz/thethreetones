@@ -1,0 +1,50 @@
+import { createFileRoute, Link } from '@tanstack/react-router';
+import { useSuspenseQuery } from '@tanstack/react-query';
+import { useEffect, useRef, useState } from 'react';
+import { ChevronLeft, ChevronRight, Maximize, Minimize, X } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { setlistOptions } from '@/lib/setlists';
+import { ChartViewer } from '@/components/ChartViewer';
+import { toast } from 'sonner';
+export const Route = createFileRoute('/_authenticated/podium/$setlistId')({
+ head: () => ({ meta: [ { title: 'Podium — Threetones' }, { name: 'description', content: 'Speel je setlist met grote songteksten en persoonlijke akkoordinstellingen.' }, { property: 'og:title', content: 'Podium — Threetones' }, { property: 'og:description', content: 'Songteksten en akkoorden voor je optreden.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' } ] }),
+ loader: ({ context }) => context.queryClient.ensureQueryData(setlistOptions),
+ component: PodiumPage,
+ errorComponent: ({ error }) => <main className="p-8"><p>{error instanceof Error ? error.message : 'Kon podium niet laden.'}</p><Button asChild><Link to="/setlists">Setlists</Link></Button></main>,
+});
+function PodiumPage() {
+ const { setlistId } = Route.useParams();
+ const { data } = useSuspenseQuery(setlistOptions);
+ const set = data.sets.find(s => s.id === setlistId);
+ const songs = data.items.filter(i => i.setlist_id === setlistId).flatMap(i => { const song = data.songs.find(s => s.id === i.song_id); return song ? [song] : []; });
+ const [index, setIndex] = useState(0);
+ const [fullscreen, setFullscreen] = useState(false);
+ const root = useRef<HTMLDivElement>(null);
+ const chart = useRef<HTMLDivElement>(null);
+ const song = songs[index];
+ useEffect(() => {
+  const update = () => setFullscreen(!!document.fullscreenElement);
+  document.addEventListener('fullscreenchange', update);
+  return () => { document.removeEventListener('fullscreenchange', update); if (document.fullscreenElement) void document.exitFullscreen().catch(() => {}); };
+ }, []);
+ useEffect(() => { chart.current?.scrollTo({ top: 0 }); }, [index]);
+ async function toggleFullscreen() {
+  if (document.fullscreenElement) { await document.exitFullscreen(); return; }
+  if (!root.current?.requestFullscreen) { toast.info('Je browser ondersteunt geen schermvulling. De podiumweergave vult wel de app.'); return; }
+  try { await root.current.requestFullscreen(); } catch { toast.info('Schermvulling niet beschikbaar; de podiumweergave blijft geopend.'); }
+ }
+ return <div ref={root} className="fixed inset-0 z-50 flex flex-col bg-background text-foreground">
+  <header className="flex shrink-0 items-center justify-between gap-3 border-b border-border px-4 py-3">
+   <div className="min-w-0"><p className="truncate text-sm text-muted-foreground">{set?.name ?? 'Setlist niet beschikbaar'}</p><p className="text-sm text-primary">{songs.length ? `${index + 1} / ${songs.length}` : 'Geen nummers'}</p></div>
+   <div className="flex gap-1"><Button variant="ghost" size="icon" title={fullscreen ? 'Schermvulling verlaten' : 'Schermvullend'} aria-label={fullscreen ? 'Schermvulling verlaten' : 'Schermvullend'} onClick={toggleFullscreen}>{fullscreen ? <Minimize /> : <Maximize />}</Button><Button asChild variant="ghost" size="icon" title="Podium sluiten"><Link to="/setlists" aria-label="Podium sluiten"><X /></Link></Button></div>
+  </header>
+  <div ref={chart} className="min-h-0 flex-1 overflow-y-auto"><main className="mx-auto max-w-5xl px-4 py-6 md:px-8">
+   {song ? <><h1 className="break-words font-display text-5xl">{song.title}</h1><p className="mb-6 mt-2 text-lg text-muted-foreground">{song.artist}</p><ChartViewer key={song.id} song={song} large /></> : <p className="text-muted-foreground">Geen nummer beschikbaar in deze setlist.</p>}
+  </main></div>
+  <footer className="flex shrink-0 items-center justify-between gap-3 border-t border-border px-4 py-3">
+   <Button variant="outline" disabled={index === 0} onClick={() => setIndex(index - 1)}><ChevronLeft className="mr-1 h-4 w-4" />Vorige</Button>
+   <span className="min-w-0 truncate text-sm text-muted-foreground">{songs[index + 1]?.title}</span>
+   <Button disabled={index >= songs.length - 1} onClick={() => setIndex(index + 1)}>Volgende<ChevronRight className="ml-1 h-4 w-4" /></Button>
+  </footer>
+ </div>;
+}

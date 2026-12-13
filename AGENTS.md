@@ -32,3 +32,6 @@ use the editor.
 - Band data is scoped by `public.my_band_id()` in RLS; joining/creating a band only goes through the `join_band`/`create_band` RPCs so users can't set `band_id` themselves.
 - Song search uses the public iTunes Search API directly from the browser (no key needed).
 - Render song fragments through AudioPreview so volume is set before playback and devices that lock media volume receive an honest hardware-control fallback.
+- Setlist items use composite song/setlist band foreign keys and band-scoped RLS; this prevents cross-band song references even when requests bypass the UI.
+- ChartViewer shares Tonal-based chart transposition between song sheets and the podium; personal chart preferences never alter the band's original song metadata.
+- Reorder setlists through the invoker-rights reorder_setlist RPC so all positions change atomically under the same band policies.

@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -31,7 +31,8 @@ function useMe() {
     queryKey: ["me"],
     queryFn: async () => {
       const { data: u } = await supabase.auth.getUser();
-      const { data, error } = await supabase.from("profiles").select("*, bands(*)").eq("id", u.user!.id).single();
+      if (!u.user) throw new Error("Log opnieuw in.");
+      const { data, error } = await supabase.from("profiles").select("*, bands(*)").eq("id", u.user.id).single();
       if (error) throw error;
       return data;
     },
@@ -125,6 +126,7 @@ function BandHome({ userId, band }: { userId: string; band: { id: string; name: 
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <Button asChild variant="secondary" size="sm"><Link to="/setlists">Setlists</Link></Button>
           <Button variant="outline" size="sm" onClick={() => { navigator.clipboard.writeText(invite); toast.success("Uitnodigingscode gekopieerd"); }}>
             <Copy className="mr-2 h-4 w-4" />Code: {invite}
           </Button>

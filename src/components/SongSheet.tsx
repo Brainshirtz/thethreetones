@@ -5,10 +5,11 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { FileDown, Pencil, Search } from "lucide-react";
 import { toast } from "sonner";
+import { ChartViewer } from "@/components/ChartViewer";
 
 type Props = { id: string; title: string; artist: string; songKey: string | null; lyrics: string | null; chords: string | null; onSaved: () => void };
 
-const esc = (s: string) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]!);
+const esc = (s: string) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c] ?? c);
 
 export function SongSheet({ id, title, artist, songKey, lyrics, chords, onSaved }: Props) {
   const [editing, setEditing] = useState(!lyrics && !chords);
@@ -52,10 +53,7 @@ export function SongSheet({ id, title, artist, songKey, lyrics, chords, onSaved 
           <div className="flex gap-2"><Button size="sm" onClick={save}>Opslaan</Button>{(lyrics || chords) && <Button size="sm" variant="ghost" onClick={() => setEditing(false)}>Annuleren</Button>}</div>
         </>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2">
-          {chords && <div><h4 className="font-semibold text-primary">Akkoorden / tabs</h4><pre className="mt-1 whitespace-pre-wrap font-mono text-xs text-card-foreground">{chords}</pre></div>}
-          {lyrics && <div><h4 className="font-semibold text-primary">Songtekst</h4><pre className="mt-1 whitespace-pre-wrap font-sans text-sm text-card-foreground">{lyrics}</pre></div>}
-        </div>
+        <ChartViewer key={id} song={{ id, song_key: songKey, lyrics, chords }} />
       )}
     </div>
   );
