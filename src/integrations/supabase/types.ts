@@ -179,56 +179,6 @@ export type Database = {
           },
         ]
       }
-      setlist_sessions: {
-        Row: {
-          band_id: string
-          id: string
-          setlist_id: string
-          song_id: string | null
-          updated_at: string
-          updated_by: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          band_id: string
-          id?: string
-          setlist_id: string
-          song_id?: string | null
-          updated_at?: string
-          updated_by?: string | null
-        }
-        Update: {
-          band_id?: string
-          id?: string
-          setlist_id?: string
-          song_id?: string | null
-          updated_at?: string
-          updated_by?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "setlist_sessions_setlist_id_band_id_fkey"
-            columns: ["setlist_id", "band_id"]
-            isOneToOne: false
-            referencedRelation: "setlists"
-            referencedColumns: ["id", "band_id"]
-          },
-          {
-            foreignKeyName: "setlist_sessions_song_id_fkey"
-            columns: ["song_id"]
-            isOneToOne: false
-            referencedRelation: "songs"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "setlist_sessions_updated_by_fkey"
-            columns: ["updated_by"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       setlists: {
         Row: {
           band_id: string
@@ -265,10 +215,8 @@ export type Database = {
           artist: string
           artwork_url: string | null
           band_id: string
-          bpm: number | null
           chords: string | null
           created_at: string
-          duration_seconds: number | null
           external_url: string | null
           genre: string | null
           id: string
@@ -278,7 +226,6 @@ export type Database = {
           song_key: string | null
           status: string
           suggested_by: string | null
-          tags: string[]
           title: string
         }
         ComputedFields: never
@@ -287,10 +234,8 @@ export type Database = {
           artist?: string
           artwork_url?: string | null
           band_id: string
-          bpm?: number | null
           chords?: string | null
           created_at?: string
-          duration_seconds?: number | null
           external_url?: string | null
           genre?: string | null
           id?: string
@@ -300,7 +245,6 @@ export type Database = {
           song_key?: string | null
           status?: string
           suggested_by?: string | null
-          tags?: string[]
           title: string
         }
         Update: {
@@ -308,10 +252,8 @@ export type Database = {
           artist?: string
           artwork_url?: string | null
           band_id?: string
-          bpm?: number | null
           chords?: string | null
           created_at?: string
-          duration_seconds?: number | null
           external_url?: string | null
           genre?: string | null
           id?: string
@@ -321,7 +263,6 @@ export type Database = {
           song_key?: string | null
           status?: string
           suggested_by?: string | null
-          tags?: string[]
           title?: string
         }
         Relationships: [
