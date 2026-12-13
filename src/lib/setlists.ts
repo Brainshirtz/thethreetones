@@ -11,7 +11,7 @@ export const setlistOptions = queryOptions({
   const [sets, items, songs] = await Promise.all([
    supabase.from('setlists').select('*').eq('band_id', me.band_id).order('created_at', { ascending: false }),
    supabase.from('setlist_items').select('*').eq('band_id', me.band_id).order('position').order('id'),
-   supabase.from('songs').select('id,title,artist,song_key,lyrics,chords,status').eq('band_id', me.band_id).order('title'),
+   supabase.from('songs').select('id,title,artist,song_key,lyrics,chords,status,tags,bpm,duration_seconds').eq('band_id', me.band_id).order('title'),
   ]);
   if (sets.error) throw sets.error; if (items.error) throw items.error; if (songs.error) throw songs.error;
   return { me, sets: sets.data, items: items.data, songs: songs.data };

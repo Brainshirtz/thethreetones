@@ -1,0 +1,1 @@
+ALTER TABLE public.songs ADD COLUMN lyrics text, ADD COLUMN chords text;

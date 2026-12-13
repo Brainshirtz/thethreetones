@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Minus, Plus, Save, RotateCcw } from 'lucide-react';
+import { Minus, Plus, Save, RotateCcw, Guitar } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { supabase } from '@/integrations/supabase/client';
 import { chartSteps, transposeChart, transposeChord } from '@/lib/charts';
+import { validChordToken } from '@/lib/chord-detect';
+import { ChordDiagram } from '@/components/ChordDiagram';
 import { toast } from 'sonner';
 export type ChartSong = { id: string; song_key: string | null; lyrics: string | null; chords: string | null };
 export function ChartViewer({ song, large = false }: { song: ChartSong; large?: boolean }) {
@@ -15,6 +17,7 @@ export function ChartViewer({ song, large = false }: { song: ChartSong; large?: 
  }});
  const [draft, setDraft] = useState<{ transpose: number; capo: number } | null>(null);
  const [font, setFont] = useState(large ? 2 : 0);
+ const [showDiagrams, setShowDiagrams] = useState(false);
  const [busy, setBusy] = useState(false);
  const settings = draft ?? saved.data ?? { transpose: 0, capo: 0 };
  const { transpose, capo } = settings;
@@ -41,10 +44,28 @@ export function ChartViewer({ song, large = false }: { song: ChartSong; large?: 
    <Button variant="outline" size="icon" aria-label="Instellingen herstellen" title="Instellingen herstellen" onClick={() => setDraft({ transpose: 0, capo: 0 })}><RotateCcw /></Button>
    <Button size="sm" disabled={busy || saved.isPending} onClick={save}><Save className="mr-2 h-4 w-4" />Mijn instellingen opslaan</Button>
    <div className="flex gap-1"><Button variant="ghost" size="icon" title="Kleinere tekst" aria-label="Kleinere tekst" disabled={font === 0} onClick={() => setFont(font - 1)}><Minus /></Button><Button variant="ghost" size="icon" title="Grotere tekst" aria-label="Grotere tekst" disabled={font === 3} onClick={() => setFont(font + 1)}><Plus /></Button></div>
+   <Button variant={showDiagrams ? 'secondary' : 'ghost'} size="sm" title="Akkoordendiagrammen" aria-label="Akkoordendiagrammen tonen" onClick={() => setShowDiagrams(!showDiagrams)}><Guitar className="mr-2 h-4 w-4" />Diagrammen</Button>
   </div>
+  {showDiagrams && <DiagramStrip chart={song.chords ?? ''} transpose={steps} />}
   {saved.error && <p className="text-destructive">Kon jouw instellingen niet laden.</p>}
   {!song.chords && !song.lyrics && <p className="text-muted-foreground">Nog geen tekst of akkoorden voor dit nummer.</p>}
   {song.chords && <pre className={`whitespace-pre-wrap break-words font-mono leading-relaxed text-primary ${sizes[font]}`}>{transposeChart(song.chords, steps)}</pre>}
   {song.lyrics && <pre className={`whitespace-pre-wrap break-words font-sans leading-relaxed ${sizes[font]}`}>{transposeChart(song.lyrics, steps)}</pre>}
  </section>;
+}
+
+function DiagramStrip({ chart, transpose }: { chart: string; transpose: number }) {
+  const chords = new Set<string>();
+  for (const line of chart.split('\n')) {
+    if (/\[[^\]]+\]/.test(line)) {
+      for (const m of line.matchAll(/\[([^\]]+)\]/g)) { const c = m[1]; if (c && validChordToken(c)) chords.add(c); }
+    } else {
+      const tokens = line.trim().split(/\s+/).filter(t => !/^[|:./%\-]+$/.test(t));
+      if (tokens.length && tokens.every(validChordToken)) tokens.forEach(t => chords.add(t));
+    }
+    if (chords.size >= 8) break;
+  }
+  const list = [...chords].slice(0, 8).map(c => transposeChord(c, transpose));
+  if (!list.length) return null;
+  return <div className="flex flex-wrap gap-2">{list.map(c => <ChordDiagram key={c} chord={c} />)}</div>;
 }

@@ -19,7 +19,7 @@ export function SuggestDialog({ bandId, userId, song }: { bandId: string; userId
   const [q, setQ] = useState("");
   const [hits, setHits] = useState<SearchHit[]>([]);
   const [searching, setSearching] = useState(false);
-  const init = () => ({ title: song?.title ?? "", artist: song?.artist ?? "", song_key: song?.song_key ?? "", genre: song?.genre ?? "", arrangement: song?.arrangement ?? ([] as string[]), notes: song?.notes ?? "", artwork_url: song?.artwork_url ?? "", preview_url: song?.preview_url ?? "", external_url: song?.external_url ?? "" });
+  const init = () => ({ title: song?.title ?? "", artist: song?.artist ?? "", song_key: song?.song_key ?? "", genre: song?.genre ?? "", arrangement: song?.arrangement ?? ([] as string[]), notes: song?.notes ?? "", artwork_url: song?.artwork_url ?? "", preview_url: song?.preview_url ?? "", external_url: song?.external_url ?? "", tags: (song?.tags ?? []).join(", "), bpm: song?.bpm?.toString() ?? "", duration: song?.duration_seconds?.toString() ?? "" });
   const [f, setF] = useState(init);
 
   async function doSearch(e?: React.FormEvent) {
@@ -41,6 +41,9 @@ export function SuggestDialog({ bandId, userId, song }: { bandId: string; userId
       title: f.title.trim(), artist: f.artist.trim(),
       song_key: f.song_key || null, genre: f.genre || null, arrangement: f.arrangement, notes: f.notes || null,
       artwork_url: f.artwork_url || null, preview_url: f.preview_url || null, external_url: f.external_url || null,
+      tags: f.tags.split(",").map((t) => t.trim().toLowerCase()).filter(Boolean).slice(0, 12),
+      bpm: f.bpm ? Number(f.bpm) : null,
+      duration_seconds: f.duration ? Number(f.duration) : null,
     };
     const { error } = song
       ? await supabase.from("songs").update(fields).eq("id", song.id)
@@ -106,6 +109,11 @@ export function SuggestDialog({ bandId, userId, song }: { bandId: string; userId
         </div>
         <div><Label>Toelichting</Label><Textarea placeholder="Waarom dit nummer? Ideeën voor de uitvoering…" value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} /></div>
         <div><Label>Link (YouTube, Spotify…)</Label><Input value={f.external_url} onChange={(e) => setF({ ...f, external_url: e.target.value })} /></div>
+        <div className="grid grid-cols-2 gap-3">
+          <div className="col-span-2"><Label>Eigen labels (kommagescheiden)</Label><Input placeholder="bijv. jaren 80, request, zomer" value={f.tags} onChange={(e) => setF({ ...f, tags: e.target.value })} /></div>
+          <div><Label>Tempo (BPM)</Label><Input type="number" min={20} max={300} value={f.bpm} onChange={(e) => setF({ ...f, bpm: e.target.value })} /></div>
+          <div><Label>Duur (seconden)</Label><Input type="number" min={0} max={3600} value={f.duration} onChange={(e) => setF({ ...f, duration: e.target.value })} /></div>
+        </div>
         <Button onClick={save} disabled={!f.title.trim()}>{song ? "Wijzigingen opslaan" : "Voorstel plaatsen"}</Button>
       </DialogContent>
     </Dialog>
