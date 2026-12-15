@@ -35,3 +35,5 @@ use the editor.
 - Setlist items use composite song/setlist band foreign keys and band-scoped RLS; this prevents cross-band song references even when requests bypass the UI.
 - ChartViewer shares Tonal-based chart transposition between song sheets and the podium; personal chart preferences never alter the band's original song metadata.
 - Reorder setlists through the invoker-rights reorder_setlist RPC so all positions change atomically under the same band policies.
+
+- Keep the Phase 1 podium local to the viewer and independent of session-sync tables; later performance features must not block setlist navigation.

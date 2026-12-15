@@ -5,20 +5,18 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ThumbsUp, ThumbsDown, Hand, MessageSquare, FileText, ExternalLink, Trash2, Music2, Tag } from "lucide-react";
+import { ThumbsUp, ThumbsDown, Hand, MessageSquare, FileText, ExternalLink, Trash2, Music2 } from "lucide-react";
 import { toast } from "sonner";
 import { STATUSES, score } from "@/lib/song-options";
 import { cn } from "@/lib/utils";
 import { SongSheet } from "@/components/SongSheet";
 import { SuggestDialog } from "@/components/SuggestDialog";
-import { TagEditor } from "@/components/TagEditor";
 import { AudioPreview } from "@/components/AudioPreview";
 
 export type SongRow = {
   id: string; title: string; artist: string; song_key: string | null; genre: string | null;
   arrangement: string[]; notes: string | null; artwork_url: string | null; preview_url: string | null;
   external_url: string | null; lyrics: string | null; chords: string | null; status: string; created_at: string; suggested_by: string | null;
-  tags: string[]; bpm: number | null; duration_seconds: number | null;
   profiles: { display_name: string } | null;
   votes: { user_id: string; value: number }[];
   comments: { id: string; body: string; created_at: string; user_id: string; profiles: { display_name: string } | null }[];
@@ -51,12 +49,6 @@ export function SongCard({ song, userId, bandId, isLeader = false }: { song: Son
     const { error } = await supabase.from("songs").update({ status }).eq("id", song.id);
     if (error) toast.error(error.message); else refresh();
   }
-  async function saveTags(raw: string) {
-    const tags = raw.split(",").map((t) => t.trim().toLowerCase()).filter(Boolean).slice(0, 12);
-    const { error } = await supabase.from("songs").update({ tags }).eq("id", song.id);
-    if (error) { toast.error(error.message); return; }
-    toast.success("Labels opgeslagen"); refresh();
-  }
   async function remove() {
     if (!confirm("Dit voorstel verwijderen?")) return;
     const { error } = await supabase.from("songs").delete().eq("id", song.id);
@@ -88,10 +80,7 @@ export function SongCard({ song, userId, bandId, isLeader = false }: { song: Son
           <div className="mt-2 flex flex-wrap gap-1.5">
             {song.song_key && <Badge>{song.song_key.endsWith("m") ? `${song.song_key.slice(0, -1)} mineur` : `${song.song_key} majeur`}</Badge>}
             {song.genre && <Badge variant="secondary">{song.genre}</Badge>}
-            {song.bpm != null && <Badge variant="secondary" title="Tempo">♩ {song.bpm}</Badge>}
-            {song.duration_seconds != null && <Badge variant="secondary" title="Duur">{Math.floor(song.duration_seconds / 60)}:{String(song.duration_seconds % 60).padStart(2, "0")}</Badge>}
             {song.arrangement.map((a) => <Badge key={a} variant="outline">{a}</Badge>)}
-            {song.tags.map((t) => <Badge key={t} variant="outline" className="border-primary/40 text-primary"><Tag className="mr-1 h-3 w-3" />{t}</Badge>)}
           </div>
           {song.notes && <p className="mt-2 whitespace-pre-wrap text-sm text-card-foreground">{song.notes}</p>}
           {song.preview_url && <AudioPreview src={song.preview_url} title={song.title} />}
@@ -103,7 +92,6 @@ export function SongCard({ song, userId, bandId, isLeader = false }: { song: Son
             <Button size="sm" variant="ghost" onClick={() => setShowComments(!showComments)}><MessageSquare className="mr-1 h-4 w-4" />{song.comments.length} reacties</Button>
             <Button size="sm" variant="ghost" onClick={() => setShowSheet(!showSheet)}><FileText className="mr-1 h-4 w-4" />Tekst & akkoorden</Button>
             {song.external_url && <Button size="sm" variant="ghost" asChild><a href={song.external_url} target="_blank" rel="noreferrer"><ExternalLink className="mr-1 h-4 w-4" />Beluisteren</a></Button>}
-            {song.suggested_by === userId && <TagEditor tags={song.tags} onSave={saveTags} />}
             {song.suggested_by === userId && <SuggestDialog bandId={bandId} userId={userId} song={song} />}
             {song.suggested_by === userId && <Button size="sm" variant="ghost" onClick={remove} aria-label="Verwijderen"><Trash2 className="h-4 w-4" /></Button>}
           </div>

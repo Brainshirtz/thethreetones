@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
-import { LogOut, Copy, Tag } from "lucide-react";
+import { LogOut, Copy } from "lucide-react";
 import { SuggestDialog } from "@/components/SuggestDialog";
 import { ImportDialog } from "@/components/ImportDialog";
 import { SongCard, type SongRow } from "@/components/SongCard";
@@ -86,7 +86,6 @@ function NoBand() {
 function BandHome({ userId, band }: { userId: string; band: { id: string; name: string; invite_code: string; created_by: string } }) {
   const [status, setStatus] = useState("actief");
   const [genre, setGenre] = useState("alle");
-  const [tag, setTag] = useState("alle");
   const [sort, setSort] = useState("score");
 
   const songs = useQuery({
@@ -111,12 +110,10 @@ function BandHome({ userId, band }: { userId: string; band: { id: string; name: 
     if (status === "actief") l = l.filter((s) => s.status !== "afgewezen");
     else if (status !== "alle") l = l.filter((s) => s.status === status);
     if (genre !== "alle") l = l.filter((s) => s.genre === genre);
-    if (tag !== "alle") l = l.filter((s) => s.tags.includes(tag));
     if (sort === "score") l = [...l].sort((a, b) => score(b.votes) - score(a.votes));
     return l;
-  }, [songs.data, status, genre, tag, sort]);
+  }, [songs.data, status, genre, sort]);
 
-  const allTags = useMemo(() => [...new Set((songs.data ?? []).flatMap((s) => s.tags))].sort(), [songs.data]);
 
   const invite = `${band.invite_code}`;
 
@@ -155,13 +152,6 @@ function BandHome({ userId, band }: { userId: string; band: { id: string; name: 
           <SelectContent>
             <SelectItem value="alle">Alle stijlen</SelectItem>
             {GENRES.map((g) => <SelectItem key={g} value={g}>{g}</SelectItem>)}
-          </SelectContent>
-        </Select>
-        <Select value={tag} onValueChange={setTag}>
-          <SelectTrigger className="w-40" aria-label="Filter op label"><SelectValue /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="alle">Alle labels</SelectItem>
-            {allTags.map((t) => <SelectItem key={t} value={t}><Tag className="mr-1 inline h-3 w-3" />{t}</SelectItem>)}
           </SelectContent>
         </Select>
         <Select value={sort} onValueChange={setSort}>
