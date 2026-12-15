@@ -1,0 +1,1 @@
+ALTER TABLE public.chart_preferences ADD COLUMN bpm integer NOT NULL DEFAULT 120 CHECK (bpm BETWEEN 20 AND 300), ADD COLUMN duration_seconds integer NOT NULL DEFAULT 180 CHECK (duration_seconds BETWEEN 10 AND 3600);

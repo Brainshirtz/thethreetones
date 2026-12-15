@@ -41,20 +41,26 @@ export type Database = {
       }
       chart_preferences: {
         Row: {
+          bpm: number
           capo: number
+          duration_seconds: number
           song_id: string
           transpose: number
           user_id: string
         }
         ComputedFields: never
         Insert: {
+          bpm?: number
           capo?: number
+          duration_seconds?: number
           song_id: string
           transpose?: number
           user_id: string
         }
         Update: {
+          bpm?: number
           capo?: number
+          duration_seconds?: number
           song_id?: string
           transpose?: number
           user_id?: string

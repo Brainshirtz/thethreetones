@@ -6,3 +6,10 @@
 - [x] Tests en ingelogde gebruikscontrole.
 - [x] Hervatting: resterende fouten oplossen en uitsluitend Fase 1 afronden.
 - [x] Tijdelijke controlegegevens opruimen zonder echte bandgegevens te wijzigen.
+
+# Fase 2
+- [ ] Autoscroll met speelduur, snelheid, pauze en veegbediening.
+- [ ] Metronoom, tap-tempo en persoonlijke BPM per nummer opslaan.
+- [ ] Tuner met microfoontoestemming en foutmelding.
+- [ ] Tekst/ChordPro importeren met metadataherkenning.
+- [ ] Tests en ingelogde desktop/mobiel-controle; tijdelijke gegevens opruimen.
