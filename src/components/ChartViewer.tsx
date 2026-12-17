@@ -27,7 +27,9 @@ export function ChartViewer({ song, large = false }: { song: ChartSong; large?: 
   try {
    const { data } = await supabase.auth.getUser();
    if (!data.user) throw new Error('Log opnieuw in.');
-   const { error } = await supabase.from('chart_preferences').upsert({ user_id: data.user.id, song_id: song.id, transpose, capo });
+   const { error } = saved.data
+    ? await supabase.from('chart_preferences').update({ transpose, capo }).eq('user_id', data.user.id).eq('song_id', song.id)
+    : await supabase.from('chart_preferences').insert({ user_id: data.user.id, song_id: song.id, transpose, capo });
    if (error) throw error;
    await saved.refetch(); setDraft(null); toast.success('Jouw instellingen opgeslagen');
   } catch (error) { toast.error(error instanceof Error ? error.message : 'Opslaan mislukt'); }

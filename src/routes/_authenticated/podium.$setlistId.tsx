@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight, Maximize, Minimize, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { setlistOptions } from '@/lib/setlists';
 import { ChartViewer } from '@/components/ChartViewer';
+import { PerformanceTools } from '@/components/PerformanceTools';
 import { toast } from 'sonner';
 
 export const Route = createFileRoute('/_authenticated/podium/$setlistId')({
@@ -64,6 +65,7 @@ function PodiumPage() {
     <Button asChild variant="ghost" size="icon" title="Podium sluiten"><Link to="/setlists" aria-label="Podium sluiten"><X /></Link></Button>
    </div>
   </header>
+  {song && <PerformanceTools key={song.id} songId={song.id} chart={chart} />}
   <div ref={chart} className="min-h-0 flex-1 overflow-y-auto">
    <main className="mx-auto max-w-5xl px-4 py-6 md:px-8">
     {song ? <><h1 className="break-words font-display text-4xl md:text-5xl">{song.title}</h1><p className="mb-6 mt-2 break-words text-lg text-muted-foreground">{song.artist}</p><ChartViewer key={song.id} song={song} large /></> : <p className="text-muted-foreground">Geen nummer beschikbaar in deze setlist.</p>}

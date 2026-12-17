@@ -42,3 +42,20 @@ export function convertToChordChart(text: string): { converted: boolean; text: s
   });
   return { converted: hits > 0, text: out.join("\n") };
 }
+
+/** Read ChordPro metadata without treating directives as singable lyrics. */
+export function parseChordPro(source: string) {
+  let title = '', artist = '', key: string | null = null;
+  const text = source.replace(/\r\n?/g, '\n').split('\n').flatMap(line => {
+    const directive = line.trim().match(/^\{([^:}]+)(?::\s*(.*?))?\}$/);
+    if (!directive) return [line];
+    const name = directive[1]?.trim().toLowerCase(), value = directive[2]?.trim() ?? '';
+    if (name === 'title' || name === 't') title = value;
+    if (name === 'artist' || name === 'subtitle' || name === 'st') artist = value;
+    if (name === 'key') key = value || null;
+    if (name === 'comment' || name === 'c' || name === 'start_of_chorus' || name === 'soc') return [value || 'Refrein'];
+    return [];
+  }).join('\n').trim();
+  const chart = convertToChordChart(text);
+  return { title, artist, key, text: chart.text, converted: chart.converted || /\[[^\]]+\]/.test(chart.text) };
+}

@@ -1,0 +1,30 @@
+import { act, renderHook } from '@testing-library/react';
+import { afterEach, expect, it, vi } from 'vitest';
+import { useAutoscroll } from '@/hooks/use-autoscroll';
+afterEach(() => vi.unstubAllGlobals());
+it('keeps fractional movement and cancels scrolling on song unmount', () => {
+ let callback: FrameRequestCallback | undefined;
+ const cancel = vi.fn();
+ vi.stubGlobal('requestAnimationFrame', (fn: FrameRequestCallback) => { callback = fn; return 7; });
+ vi.stubGlobal('cancelAnimationFrame', cancel);
+ const el = document.createElement('div');
+ Object.defineProperties(el, { scrollHeight: {value: 1000}, clientHeight: {value: 100}, scrollTop: {value: 0, writable: true} });
+ const end = vi.fn(), ref = { current: el };
+ const { unmount } = renderHook(() => useAutoscroll(ref, true, 180, 1, end));
+ const first = callback;
+ if (!first) throw new Error('No scroll frame scheduled');
+ act(() => first(performance.now() + 16));
+ expect(el.scrollTop).toBeGreaterThan(0); expect(el.scrollTop).toBeLessThan(1);
+ unmount(); expect(cancel).toHaveBeenCalledWith(7); expect(end).not.toHaveBeenCalled();
+});
+it('stops at the bottom rather than scheduling forever', () => {
+ let callback: FrameRequestCallback | undefined;
+ vi.stubGlobal('requestAnimationFrame', (fn: FrameRequestCallback) => { callback = fn; return 1; });
+ vi.stubGlobal('cancelAnimationFrame', vi.fn());
+ const el = document.createElement('div');
+ Object.defineProperties(el, { scrollHeight: {value: 1000}, clientHeight: {value: 100}, scrollTop: {value: 900} });
+ const end = vi.fn();
+ const { unmount } = renderHook(() => useAutoscroll({ current: el }, true, 180, 1, end));
+ const frame = callback; if (!frame) throw new Error('No frame');
+ act(() => frame(performance.now())); expect(end).toHaveBeenCalledOnce(); unmount();
+});
