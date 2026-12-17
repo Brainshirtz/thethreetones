@@ -10,7 +10,7 @@ it('keeps fractional movement and cancels scrolling on song unmount', () => {
  const el = document.createElement('div');
  Object.defineProperties(el, { scrollHeight: {value: 1000}, clientHeight: {value: 100}, scrollTop: {value: 0, writable: true} });
  const end = vi.fn(), ref = { current: el };
- const { unmount } = renderHook(() => useAutoscroll(ref, true, 180, 1, end));
+ const { unmount } = renderHook(() => useAutoscroll(ref, true, 180, end));
  const first = callback;
  if (!first) throw new Error('No scroll frame scheduled');
  act(() => first(performance.now() + 16));
@@ -24,7 +24,7 @@ it('stops at the bottom rather than scheduling forever', () => {
  const el = document.createElement('div');
  Object.defineProperties(el, { scrollHeight: {value: 1000}, clientHeight: {value: 100}, scrollTop: {value: 900} });
  const end = vi.fn();
- const { unmount } = renderHook(() => useAutoscroll({ current: el }, true, 180, 1, end));
+ const { unmount } = renderHook(() => useAutoscroll({ current: el }, true, 180, end));
  const frame = callback; if (!frame) throw new Error('No frame');
  act(() => frame(performance.now())); expect(end).toHaveBeenCalledOnce(); unmount();
 });

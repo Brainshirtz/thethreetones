@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Play, Pause, Save, Mic, Hand, Music2 } from 'lucide-react';
+import { Play, Pause, Save, Mic, Music2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Slider } from '@/components/ui/slider';
+import { DurationControl } from '@/components/DurationControl';
 import { supabase } from '@/integrations/supabase/client';
-import { useAutoscroll, useDragSpeed } from '@/hooks/use-autoscroll';
+import { useAutoscroll } from '@/hooks/use-autoscroll';
 import { useMetronome, useTuner } from '@/hooks/use-metronome-tuner';
 import { toast } from 'sonner';
 
@@ -19,13 +19,10 @@ export function PerformanceTools({ songId, chart }: { songId: string; chart: Rea
  const settings = draft ?? saved.data ?? { bpm: 120, duration_seconds: 180 };
  const { bpm, duration_seconds: duration } = settings;
  const [scrolling, setScrolling] = useState(false);
- const [speed, setSpeed] = useState(1);
  const [expanded, setExpanded] = useState(false);
  const [busy, setBusy] = useState(false);
  const metronome = useMetronome(bpm), tuner = useTuner();
- useAutoscroll(chart, scrolling, duration, speed, () => setScrolling(false));
- const adjust = (delta: number) => setSpeed(s => Math.max(0.25, Math.min(3, s + delta * 0.1)));
- const drag = useDragSpeed(adjust);
+ useAutoscroll(chart, scrolling, duration, () => setScrolling(false));
  function playScroll() {
   if (scrolling) { setScrolling(false); return; }
   const el = chart.current;
@@ -51,18 +48,14 @@ export function PerformanceTools({ songId, chart }: { songId: string; chart: Rea
  return <section aria-label="Speelhulpen" className="shrink-0 border-b border-border bg-background px-4 py-2">
   <div className="flex flex-wrap items-center gap-2">
    <Button size="icon" variant={scrolling ? 'secondary' : 'outline'} aria-label={scrolling ? 'Autoscroll pauzeren' : 'Autoscroll starten'} title={scrolling ? 'Autoscroll pauzeren' : 'Autoscroll starten'} onClick={playScroll}>{scrolling ? <Pause /> : <Play />}</Button>
-   <span className="text-sm">Autoscroll · {speed.toFixed(1)}×</span>
+   <span className="text-sm">Autoscroll</span>
+   <DurationControl duration={duration} disabled={saved.isPending} onChange={seconds => setDraft({ bpm, duration_seconds: seconds })} />
    <Button size="icon" variant={metronome.running ? 'secondary' : 'outline'} aria-label={metronome.running ? 'Metronoom stoppen' : 'Metronoom starten'} title="Metronoom" onClick={() => { if (!metronome.running) tuner.stop(); void metronome.toggle(); }}><Music2 /></Button>
    <span className={`w-16 text-sm tabular-nums ${metronome.running && metronome.beat % 2 === 1 ? 'text-primary' : 'text-muted-foreground'}`} aria-label={`Tempo ${bpm} BPM`}>{bpm} BPM</span>
    <Button size="sm" variant="outline" onClick={() => { const value = metronome.tap(); if (value) setDraft({ bpm: value, duration_seconds: duration }); }}>Tap</Button>
    <Button size="sm" variant="ghost" className="ml-auto" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>Speelhulpen</Button>
   </div>
-  {expanded && <div className="mt-3 grid max-h-[30dvh] gap-4 overflow-y-auto pb-2 md:grid-cols-3">
-   <div className="space-y-3">
-    <Label className="flex items-center justify-between gap-2">Speelduur (seconden)<Input type="number" min={10} max={3600} className="w-24" aria-label="Speelduur in seconden" value={duration} disabled={saved.isPending} onChange={e => setDraft({ bpm, duration_seconds: Math.max(10, Math.min(3600, Number(e.target.value) || 10)) })} /></Label>
-    <Label>Snelheid · {speed.toFixed(1)}×</Label><Slider aria-label="Autoscroll snelheid" min={0.25} max={3} step={0.05} value={[speed]} onValueChange={v => setSpeed(v[0] ?? 1)} />
-    <div {...drag} role="slider" aria-label="Veegbediening snelheid" aria-valuemin={0.25} aria-valuemax={3} aria-valuenow={speed} tabIndex={0} onKeyDown={e => { if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); adjust(e.key === 'ArrowUp' ? 1 : -1); } }} className="flex h-10 touch-none select-none items-center justify-center border border-border text-muted-foreground"><Hand className="h-5 w-5" /></div>
-   </div>
+   {expanded && <div className="mt-3 grid max-h-[30dvh] gap-4 overflow-y-auto pb-2 md:grid-cols-2">
    <div className="space-y-3">
     <Label className="flex items-center justify-between gap-2">Tempo (BPM)<Input type="number" min={20} max={300} className="w-24" aria-label="Tempo in BPM" value={bpm} disabled={saved.isPending} onChange={e => setDraft({ bpm: Math.max(20, Math.min(300, Number(e.target.value) || 20)), duration_seconds: duration })} /></Label>
     <div className="flex h-6 gap-2" aria-label={`Tel ${metronome.running ? metronome.beat : 0}`}>{[1, 2, 3, 4].map(n => <span key={n} className={`h-4 w-4 rounded-full ${metronome.running && metronome.beat === n ? 'bg-primary' : 'bg-muted'}`} />)}</div>

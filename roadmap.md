@@ -8,8 +8,12 @@
 - [x] Tijdelijke controlegegevens opruimen zonder echte bandgegevens te wijzigen.
 
 # Fase 2
-- [x] Autoscroll met speelduur, snelheid, pauze en veegbediening.
+- [x] Autoscroll met speelduur en pauze.
 - [x] Metronoom, tap-tempo en persoonlijke BPM per nummer opslaan.
 - [x] Tuner met microfoontoestemming en foutmelding; echte microfoon niet beschikbaar in de testomgeving.
 - [x] Tekst/ChordPro importeren met metadataherkenning.
 - [x] 27 tests en ingelogde desktop/mobiel-controle; tijdelijke gegevens opgeruimd.
+
+# Autoscroll aanpassen
+- [x] Snelheidsregelaar en veegbediening verwijderen; speelduurveld met plus/min toevoegen.
+- [ ] Tests en ingelogde controle van speelduur en autoscroll.
