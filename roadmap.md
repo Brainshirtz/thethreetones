@@ -16,4 +16,4 @@
 
 # Autoscroll aanpassen
 - [x] Snelheidsregelaar en veegbediening verwijderen; speelduurveld met plus/min toevoegen.
-- [ ] Tests en ingelogde controle van speelduur en autoscroll.
+- [x] 38 tests geslaagd; ingelogde desktop/mobiel-controle met gesimuleerde gegevens voor tijdveld, plus/min, opslaan/herladen en autoscroll. Geen echte bandgegevens gewijzigd.
