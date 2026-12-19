@@ -223,6 +223,7 @@ export type Database = {
           band_id: string
           chords: string | null
           created_at: string
+          duration_seconds: number
           external_url: string | null
           genre: string | null
           id: string
@@ -242,6 +243,7 @@ export type Database = {
           band_id: string
           chords?: string | null
           created_at?: string
+          duration_seconds?: number
           external_url?: string | null
           genre?: string | null
           id?: string
@@ -260,6 +262,7 @@ export type Database = {
           band_id?: string
           chords?: string | null
           created_at?: string
+          duration_seconds?: number
           external_url?: string | null
           genre?: string | null
           id?: string

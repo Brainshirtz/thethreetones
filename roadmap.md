@@ -17,3 +17,8 @@
 # Autoscroll aanpassen
 - [x] Snelheidsregelaar en veegbediening verwijderen; speelduurveld met plus/min toevoegen.
 - [x] 38 tests geslaagd; ingelogde desktop/mobiel-controle met gesimuleerde gegevens voor tijdveld, plus/min, opslaan/herladen en autoscroll. Geen echte bandgegevens gewijzigd.
+
+# Speelduur vooraf en podiumtekst
+- [ ] Speelduur vooraf opslaan bij nummers met behoud van persoonlijke podiumbediening.
+- [ ] Eén podiumkaart met witte tekst en gele akkoorden.
+- [ ] Tests en ingelogde gebruikscontrole.

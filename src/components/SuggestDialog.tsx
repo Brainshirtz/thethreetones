@@ -12,6 +12,7 @@ import { toast } from "sonner";
 import { ARRANGEMENTS, GENRES, KEYS, searchSongs, type SearchHit } from "@/lib/song-options";
 import { cn } from "@/lib/utils";
 import type { SongRow } from "@/components/SongCard";
+import { DurationControl } from "@/components/DurationControl";
 
 export function SuggestDialog({ bandId, userId, song }: { bandId: string; userId: string; song?: SongRow }) {
   const qc = useQueryClient();
@@ -19,7 +20,7 @@ export function SuggestDialog({ bandId, userId, song }: { bandId: string; userId
   const [q, setQ] = useState("");
   const [hits, setHits] = useState<SearchHit[]>([]);
   const [searching, setSearching] = useState(false);
-  const init = () => ({ title: song?.title ?? "", artist: song?.artist ?? "", song_key: song?.song_key ?? "", genre: song?.genre ?? "", arrangement: song?.arrangement ?? ([] as string[]), notes: song?.notes ?? "", artwork_url: song?.artwork_url ?? "", preview_url: song?.preview_url ?? "", external_url: song?.external_url ?? "" });
+  const init = () => ({ title: song?.title ?? "", artist: song?.artist ?? "", duration_seconds: song?.duration_seconds ?? 180, song_key: song?.song_key ?? "", genre: song?.genre ?? "", arrangement: song?.arrangement ?? ([] as string[]), notes: song?.notes ?? "", artwork_url: song?.artwork_url ?? "", preview_url: song?.preview_url ?? "", external_url: song?.external_url ?? "" });
   const [f, setF] = useState(init);
 
   async function doSearch(e?: React.FormEvent) {
@@ -39,6 +40,7 @@ export function SuggestDialog({ bandId, userId, song }: { bandId: string; userId
   async function save() {
     const fields = {
       title: f.title.trim(), artist: f.artist.trim(),
+      duration_seconds: f.duration_seconds,
       song_key: f.song_key || null, genre: f.genre || null, arrangement: f.arrangement, notes: f.notes || null,
       artwork_url: f.artwork_url || null, preview_url: f.preview_url || null, external_url: f.external_url || null,
     };
@@ -46,8 +48,17 @@ export function SuggestDialog({ bandId, userId, song }: { bandId: string; userId
       ? await supabase.from("songs").update(fields).eq("id", song.id)
       : await supabase.from("songs").insert({ ...fields, band_id: bandId, suggested_by: userId });
     if (error) { toast.error(error.message); return; }
+    // A changed band duration also resets the author's existing personal duration,
+    // without overwriting BPM, capo or transposition.
+    if (song && f.duration_seconds !== song.duration_seconds) {
+      const { error: preferenceError } = await supabase.from('chart_preferences')
+        .update({ duration_seconds: f.duration_seconds }).eq('song_id', song.id).eq('user_id', userId);
+      if (preferenceError) toast.error('Nummer opgeslagen, maar jouw podiumduur kon niet worden bijgewerkt.');
+      await qc.invalidateQueries({ queryKey: ['chart-preferences', song.id] });
+    }
     toast.success(song ? "Nummer bijgewerkt!" : "Nummer voorgesteld!");
     qc.invalidateQueries({ queryKey: ["songs", bandId] });
+    qc.invalidateQueries({ queryKey: ['setlist-library'] });
     setOpen(false); setQ(""); setHits([]);
     if (!song) setF(init());
   }
@@ -92,6 +103,11 @@ export function SuggestDialog({ bandId, userId, song }: { bandId: string; userId
               <SelectContent>{GENRES.map((g) => <SelectItem key={g} value={g}>{g}</SelectItem>)}</SelectContent>
             </Select>
           </div>
+        </div>
+        <div className="space-y-2">
+          <Label>Speelduur</Label>
+          <DurationControl duration={f.duration_seconds} disabled={false} onChange={seconds => setF({ ...f, duration_seconds: seconds })} />
+          <p className="text-xs text-muted-foreground">Standaardduur voor de band. In Podium kun je deze voor jezelf aanpassen.</p>
         </div>
         <div>
           <Label>Uitvoering</Label>

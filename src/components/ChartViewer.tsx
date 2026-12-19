@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { supabase } from '@/integrations/supabase/client';
-import { chartSteps, transposeChart, transposeChord } from '@/lib/charts';
+import { chartSteps, chartSegments, performanceChart, transposeChart, transposeChord } from '@/lib/charts';
 import { validChordToken } from '@/lib/chord-detect';
 import { ChordDiagram } from '@/components/ChordDiagram';
 import { toast } from 'sonner';
@@ -51,8 +51,12 @@ export function ChartViewer({ song, large = false }: { song: ChartSong; large?: 
   {showDiagrams && <DiagramStrip chart={song.chords ?? ''} transpose={steps} />}
   {saved.error && <p className="text-destructive">Kon jouw instellingen niet laden.</p>}
   {!song.chords && !song.lyrics && <p className="text-muted-foreground">Nog geen tekst of akkoorden voor dit nummer.</p>}
-  {song.chords && <pre className={`whitespace-pre-wrap break-words font-mono leading-relaxed text-primary ${sizes[font]}`}>{transposeChart(song.chords, steps)}</pre>}
-  {song.lyrics && <pre className={`whitespace-pre-wrap break-words font-sans leading-relaxed ${sizes[font]}`}>{transposeChart(song.lyrics, steps)}</pre>}
+  {large ? <pre aria-label="Podiumtekst" className={`whitespace-pre-wrap break-words font-mono leading-relaxed text-stage-lyrics ${sizes[font]}`}>
+   {chartSegments(transposeChart(performanceChart(song.chords, song.lyrics), steps)).map((part, index) => <span key={index} className={part.chord ? 'text-primary' : 'text-stage-lyrics'}>{part.text}</span>)}
+  </pre> : <>
+   {song.chords && <pre className={`whitespace-pre-wrap break-words font-mono leading-relaxed text-primary ${sizes[font]}`}>{transposeChart(song.chords, steps)}</pre>}
+   {song.lyrics && <pre className={`whitespace-pre-wrap break-words font-sans leading-relaxed ${sizes[font]}`}>{transposeChart(song.lyrics, steps)}</pre>}
+  </>}
  </section>;
 }
 

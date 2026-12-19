@@ -64,6 +64,13 @@
       "when": 1797329745992,
       "tag": "0008_personal_song_playback_settings",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797688295410,
+      "tag": "0009_song_default_duration",
+      "breakpoints": true
     }
   ]
 }

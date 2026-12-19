@@ -10,13 +10,13 @@ import { useAutoscroll } from '@/hooks/use-autoscroll';
 import { useMetronome, useTuner } from '@/hooks/use-metronome-tuner';
 import { toast } from 'sonner';
 
-export function PerformanceTools({ songId, chart }: { songId: string; chart: React.RefObject<HTMLDivElement | null> }) {
+export function PerformanceTools({ songId, defaultDuration, chart }: { songId: string; defaultDuration: number; chart: React.RefObject<HTMLDivElement | null> }) {
  const saved = useQuery({ queryKey: ['chart-preferences', songId], queryFn: async () => {
   const { data, error } = await supabase.from('chart_preferences').select('*').eq('song_id', songId).maybeSingle();
   if (error) throw error; return data;
  }});
  const [draft, setDraft] = useState<{ bpm: number; duration_seconds: number } | null>(null);
- const settings = draft ?? saved.data ?? { bpm: 120, duration_seconds: 180 };
+ const settings = draft ?? saved.data ?? { bpm: 120, duration_seconds: defaultDuration };
  const { bpm, duration_seconds: duration } = settings;
  const [scrolling, setScrolling] = useState(false);
  const [expanded, setExpanded] = useState(false);

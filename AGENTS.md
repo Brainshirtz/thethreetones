@@ -37,7 +37,7 @@ use the editor.
 - Reorder setlists through the invoker-rights reorder_setlist RPC so all positions change atomically under the same band policies.
 
 - Keep the Phase 1 podium local to the viewer and independent of session-sync tables; later performance features must not block setlist navigation.
-- Store per-song playback tempo and duration in chart_preferences; update only the edited fields so chart and playback controls preserve each other's settings.
+- Store band-default song duration on songs and personal playback overrides in chart_preferences; update only edited fields so chart and playback settings preserve each other. Changing the band default refreshes the author's existing duration override without altering other members' choices.
 - Mount performance tools by song ID and release audio/microphone resources on unmount; navigating the setlist must stop local playback tools.
 - Use Pitchy for microphone pitch detection and parse ChordPro directives before storing imported charts; reliable music logic stays separate from UI controls.
 - Derive autoscroll rate solely from per-song duration; keep duration parsing in the music helpers and editing in DurationControl so the time field and steppers use the same stored seconds.
