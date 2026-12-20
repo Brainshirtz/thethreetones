@@ -19,6 +19,6 @@
 - [x] 38 tests geslaagd; ingelogde desktop/mobiel-controle met gesimuleerde gegevens voor tijdveld, plus/min, opslaan/herladen en autoscroll. Geen echte bandgegevens gewijzigd.
 
 # Speelduur vooraf en podiumtekst
-- [ ] Speelduur vooraf opslaan bij nummers met behoud van persoonlijke podiumbediening.
-- [ ] Eén podiumkaart met witte tekst en gele akkoorden.
-- [ ] Tests en ingelogde gebruikscontrole.
+- [x] Speelduur vooraf opslaan bij nummers met behoud van persoonlijke podiumbediening.
+- [x] Eén podiumkaart met witte tekst en gele akkoorden.
+- [x] 44 tests en ingelogde desktop/telefooncontrole met gesimuleerde opslag, inclusief behoud van BPM en transpositie. Geen echte bandnummers gewijzigd.

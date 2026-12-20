@@ -22,6 +22,6 @@ it('retains a previously saved personal duration and BPM in podium', () => {
  state.data = { bpm: 96, duration_seconds: 240 };
  render(<PerformanceTools songId="song" defaultDuration={210} chart={createRef<HTMLDivElement>()} />);
  expect(screen.getByRole('textbox', { name: 'Speelduur (minuten:seconden)' })).toHaveValue('4:00');
- fireEvent.click(screen.getByRole('button', { name: 'Speelhulpen', exact: true }));
+ fireEvent.click(screen.getByRole('button', { name: 'Speelhulpen' }));
  expect(screen.getByRole('spinbutton', { name: 'Tempo in BPM' })).toHaveValue(96);
 });
