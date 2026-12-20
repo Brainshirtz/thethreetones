@@ -20,7 +20,7 @@ export function SuggestDialog({ bandId, userId, song }: { bandId: string; userId
   const [q, setQ] = useState("");
   const [hits, setHits] = useState<SearchHit[]>([]);
   const [searching, setSearching] = useState(false);
-  const init = () => ({ title: song?.title ?? "", artist: song?.artist ?? "", duration_seconds: song?.duration_seconds ?? 180, song_key: song?.song_key ?? "", genre: song?.genre ?? "", arrangement: song?.arrangement ?? ([] as string[]), notes: song?.notes ?? "", artwork_url: song?.artwork_url ?? "", preview_url: song?.preview_url ?? "", external_url: song?.external_url ?? "" });
+  const init = () => ({ title: song?.title ?? "", artist: song?.artist ?? "", duration_seconds: song?.duration_seconds ?? 180, bpm: song?.bpm ?? 120, song_key: song?.song_key ?? "", genre: song?.genre ?? "", arrangement: song?.arrangement ?? ([] as string[]), notes: song?.notes ?? "", artwork_url: song?.artwork_url ?? "", preview_url: song?.preview_url ?? "", external_url: song?.external_url ?? "" });
   const [f, setF] = useState(init);
 
   async function doSearch(e?: React.FormEvent) {
@@ -40,7 +40,7 @@ export function SuggestDialog({ bandId, userId, song }: { bandId: string; userId
   async function save() {
     const fields = {
       title: f.title.trim(), artist: f.artist.trim(),
-      duration_seconds: f.duration_seconds,
+      duration_seconds: f.duration_seconds, bpm: f.bpm,
       song_key: f.song_key || null, genre: f.genre || null, arrangement: f.arrangement, notes: f.notes || null,
       artwork_url: f.artwork_url || null, preview_url: f.preview_url || null, external_url: f.external_url || null,
     };
@@ -48,12 +48,15 @@ export function SuggestDialog({ bandId, userId, song }: { bandId: string; userId
       ? await supabase.from("songs").update(fields).eq("id", song.id)
       : await supabase.from("songs").insert({ ...fields, band_id: bandId, suggested_by: userId });
     if (error) { toast.error(error.message); return; }
-    // A changed band duration also resets the author's existing personal duration,
-    // without overwriting BPM, capo or transposition.
-    if (song && f.duration_seconds !== song.duration_seconds) {
+    // Refresh only changed playback defaults; preserve every other personal field.
+    if (song && (f.duration_seconds !== song.duration_seconds || f.bpm !== song.bpm)) {
+      const playback = {
+        ...(f.duration_seconds !== song.duration_seconds ? { duration_seconds: f.duration_seconds } : {}),
+        ...(f.bpm !== song.bpm ? { bpm: f.bpm } : {}),
+      };
       const { error: preferenceError } = await supabase.from('chart_preferences')
-        .update({ duration_seconds: f.duration_seconds }).eq('song_id', song.id).eq('user_id', userId);
-      if (preferenceError) toast.error('Nummer opgeslagen, maar jouw podiumduur kon niet worden bijgewerkt.');
+        .update(playback).eq('song_id', song.id).eq('user_id', userId);
+      if (preferenceError) toast.error('Nummer opgeslagen, maar jouw podiuminstellingen kon niet worden bijgewerkt.');
       await qc.invalidateQueries({ queryKey: ['chart-preferences', song.id] });
     }
     toast.success(song ? "Nummer bijgewerkt!" : "Nummer voorgesteld!");
@@ -108,6 +111,11 @@ export function SuggestDialog({ bandId, userId, song }: { bandId: string; userId
           <Label>Speelduur</Label>
           <DurationControl duration={f.duration_seconds} disabled={false} onChange={seconds => setF({ ...f, duration_seconds: seconds })} />
           <p className="text-xs text-muted-foreground">Standaardduur voor de band. In Podium kun je deze voor jezelf aanpassen.</p>
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="song-bpm">Tempo (BPM)</Label>
+          <Input id="song-bpm" type="number" min={20} max={300} value={f.bpm} onChange={e => setF({ ...f, bpm: Math.max(20, Math.min(300, Number(e.target.value) || 20)) })} />
+          <p className="text-xs text-muted-foreground">Standaardtempo voor de band. In Podium kun je dit voor jezelf aanpassen.</p>
         </div>
         <div>
           <Label>Uitvoering</Label>

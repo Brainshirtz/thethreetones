@@ -10,15 +10,17 @@ import { useAutoscroll } from '@/hooks/use-autoscroll';
 import { useMetronome, useTuner } from '@/hooks/use-metronome-tuner';
 import { toast } from 'sonner';
 
-export function PerformanceTools({ songId, defaultDuration, chart }: { songId: string; defaultDuration: number; chart: React.RefObject<HTMLDivElement | null> }) {
+export function PerformanceTools({ songId, defaultDuration, defaultBpm = 120, hidden = false, scrolling: controlledScrolling, onScrollingChange, chart }: { songId: string; defaultDuration: number; defaultBpm?: number; hidden?: boolean; scrolling?: boolean; onScrollingChange?: (scrolling: boolean) => void; chart: React.RefObject<HTMLDivElement | null> }) {
  const saved = useQuery({ queryKey: ['chart-preferences', songId], queryFn: async () => {
   const { data, error } = await supabase.from('chart_preferences').select('*').eq('song_id', songId).maybeSingle();
   if (error) throw error; return data;
  }});
  const [draft, setDraft] = useState<{ bpm: number; duration_seconds: number } | null>(null);
- const settings = draft ?? saved.data ?? { bpm: 120, duration_seconds: defaultDuration };
+ const settings = draft ?? saved.data ?? { bpm: defaultBpm, duration_seconds: defaultDuration };
  const { bpm, duration_seconds: duration } = settings;
- const [scrolling, setScrolling] = useState(false);
+ const [localScrolling, setLocalScrolling] = useState(false);
+ const scrolling = controlledScrolling ?? localScrolling;
+ const setScrolling = onScrollingChange ?? setLocalScrolling;
  const [expanded, setExpanded] = useState(false);
  const [busy, setBusy] = useState(false);
  const metronome = useMetronome(bpm), tuner = useTuner();
@@ -45,7 +47,7 @@ export function PerformanceTools({ songId, defaultDuration, chart }: { songId: s
   } catch (e) { toast.error(e instanceof Error ? e.message : 'Opslaan mislukt.'); }
   finally { setBusy(false); }
  }
- return <section aria-label="Speelhulpen" className="shrink-0 border-b border-border bg-background px-4 py-2">
+ return <section hidden={hidden} aria-label="Speelhulpen" className="shrink-0 border-b border-border bg-background px-4 py-2">
   <div className="flex flex-wrap items-center gap-2">
    <Button size="icon" variant={scrolling ? 'secondary' : 'outline'} aria-label={scrolling ? 'Autoscroll pauzeren' : 'Autoscroll starten'} title={scrolling ? 'Autoscroll pauzeren' : 'Autoscroll starten'} onClick={playScroll}>{scrolling ? <Pause /> : <Play />}</Button>
    <span className="text-sm">Autoscroll</span>

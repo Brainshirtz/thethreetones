@@ -18,7 +18,7 @@ export type SongRow = {
   id: string; title: string; artist: string; song_key: string | null; genre: string | null;
   arrangement: string[]; notes: string | null; artwork_url: string | null; preview_url: string | null;
   external_url: string | null; lyrics: string | null; chords: string | null; status: string; created_at: string; suggested_by: string | null;
-  duration_seconds: number;
+  duration_seconds: number; bpm: number;
   profiles: { display_name: string } | null;
   votes: { user_id: string; value: number }[];
   comments: { id: string; body: string; created_at: string; user_id: string; profiles: { display_name: string } | null }[];
@@ -81,6 +81,7 @@ export function SongCard({ song, userId, bandId, isLeader = false }: { song: Son
           </div>
           <div className="mt-2 flex flex-wrap gap-1.5">
             <Badge variant="secondary">Speelduur {formatDuration(song.duration_seconds)}</Badge>
+            <Badge variant="secondary">{song.bpm} BPM</Badge>
             {song.song_key && <Badge>{song.song_key.endsWith("m") ? `${song.song_key.slice(0, -1)} mineur` : `${song.song_key} majeur`}</Badge>}
             {song.genre && <Badge variant="secondary">{song.genre}</Badge>}
             {song.arrangement.map((a) => <Badge key={a} variant="outline">{a}</Badge>)}

@@ -9,8 +9,8 @@ import { chartSteps, chartSegments, performanceChart, transposeChart, transposeC
 import { validChordToken } from '@/lib/chord-detect';
 import { ChordDiagram } from '@/components/ChordDiagram';
 import { toast } from 'sonner';
-export type ChartSong = { id: string; song_key: string | null; lyrics: string | null; chords: string | null };
-export function ChartViewer({ song, large = false }: { song: ChartSong; large?: boolean }) {
+export type ChartSong = { id: string; song_key: string | null; lyrics: string | null; chords: string | null; bpm?: number; duration_seconds?: number };
+export function ChartViewer({ song, large = false, hideControls = false }: { song: ChartSong; large?: boolean; hideControls?: boolean }) {
  const saved = useQuery({ queryKey: ['chart-preferences', song.id], queryFn: async () => {
   const { data, error } = await supabase.from('chart_preferences').select('*').eq('song_id', song.id).maybeSingle();
   if (error) throw error; return data;
@@ -29,7 +29,7 @@ export function ChartViewer({ song, large = false }: { song: ChartSong; large?: 
    if (!data.user) throw new Error('Log opnieuw in.');
    const { error } = saved.data
     ? await supabase.from('chart_preferences').update({ transpose, capo }).eq('user_id', data.user.id).eq('song_id', song.id)
-    : await supabase.from('chart_preferences').insert({ user_id: data.user.id, song_id: song.id, transpose, capo });
+    : await supabase.from('chart_preferences').insert({ user_id: data.user.id, song_id: song.id, transpose, capo, bpm: song.bpm ?? 120, duration_seconds: song.duration_seconds ?? 180 });
    if (error) throw error;
    await saved.refetch(); setDraft(null); toast.success('Jouw instellingen opgeslagen');
   } catch (error) { toast.error(error instanceof Error ? error.message : 'Opslaan mislukt'); }
@@ -37,7 +37,7 @@ export function ChartViewer({ song, large = false }: { song: ChartSong; large?: 
  }
  const sizes = ['text-base', 'text-xl', 'text-2xl', 'text-3xl'];
  return <section className="space-y-4">
-  <div className="flex flex-wrap items-center gap-3 border-b border-border pb-3">
+  <div hidden={hideControls} style={hideControls ? { display: 'none' } : undefined} className="flex flex-wrap items-center gap-3 border-b border-border pb-3">
    <div className="flex items-center gap-2"><Button size="icon" variant="outline" title="Halve toon lager" aria-label="Halve toon lager" disabled={saved.isPending || transpose <= -12} onClick={() => setDraft({ transpose: transpose - 1, capo })}><Minus /></Button>
     <span className="min-w-24 text-center text-sm">{song.song_key ? transposeChord(song.song_key, transpose) : 'Transpositie'} · {transpose > 0 ? '+' : ''}{transpose}</span>
     <Button size="icon" variant="outline" title="Halve toon hoger" aria-label="Halve toon hoger" disabled={saved.isPending || transpose >= 12} onClick={() => setDraft({ transpose: transpose + 1, capo })}><Plus /></Button></div>
@@ -48,7 +48,7 @@ export function ChartViewer({ song, large = false }: { song: ChartSong; large?: 
    <div className="flex gap-1"><Button variant="ghost" size="icon" title="Kleinere tekst" aria-label="Kleinere tekst" disabled={font === 0} onClick={() => setFont(font - 1)}><Minus /></Button><Button variant="ghost" size="icon" title="Grotere tekst" aria-label="Grotere tekst" disabled={font === 3} onClick={() => setFont(font + 1)}><Plus /></Button></div>
    <Button variant={showDiagrams ? 'secondary' : 'ghost'} size="sm" title="Akkoordendiagrammen" aria-label="Akkoordendiagrammen tonen" onClick={() => setShowDiagrams(!showDiagrams)}><Guitar className="mr-2 h-4 w-4" />Diagrammen</Button>
   </div>
-  {showDiagrams && <DiagramStrip chart={song.chords ?? ''} transpose={steps} />}
+  {showDiagrams && !hideControls && <DiagramStrip chart={song.chords ?? ''} transpose={steps} />}
   {saved.error && <p className="text-destructive">Kon jouw instellingen niet laden.</p>}
   {!song.chords && !song.lyrics && <p className="text-muted-foreground">Nog geen tekst of akkoorden voor dit nummer.</p>}
   {large ? <pre aria-label="Podiumtekst" className={`whitespace-pre-wrap break-words font-mono leading-relaxed text-stage-lyrics ${sizes[font]}`}>

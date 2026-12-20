@@ -22,3 +22,8 @@
 - [x] Speelduur vooraf opslaan bij nummers met behoud van persoonlijke podiumbediening.
 - [x] Eén podiumkaart met witte tekst en gele akkoorden.
 - [x] 44 tests en ingelogde desktop/telefooncontrole met gesimuleerde opslag, inclusief behoud van BPM en transpositie. Geen echte bandnummers gewijzigd.
+
+# Tempo vooraf en rustige speelmodus
+- [x] Tempo per nummer toevoegen; alle 13 ingevoerde speeltijden zijn ongewijzigd.
+- [x] Schermvullend en autoscroll tonen alleen titel, artiest en tekst/akkoorden; bediening terug en autoscroll pauze met tik of Escape.
+- [x] 50 tests en ingelogde desktop/telefooncontrole met gesimuleerde opslag: tempo, speelduurbehoud, transpositie, schermvulling, autoscroll en terughalen van bediening.

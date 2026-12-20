@@ -221,6 +221,7 @@ export type Database = {
           artist: string
           artwork_url: string | null
           band_id: string
+          bpm: number
           chords: string | null
           created_at: string
           duration_seconds: number
@@ -241,6 +242,7 @@ export type Database = {
           artist?: string
           artwork_url?: string | null
           band_id: string
+          bpm?: number
           chords?: string | null
           created_at?: string
           duration_seconds?: number
@@ -260,6 +262,7 @@ export type Database = {
           artist?: string
           artwork_url?: string | null
           band_id?: string
+          bpm?: number
           chords?: string | null
           created_at?: string
           duration_seconds?: number
