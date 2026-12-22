@@ -1,5 +1,5 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
 import { Button } from "@/components/ui/button";
@@ -8,6 +8,11 @@ import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/auth")({
+  ssr: false,
+  beforeLoad: async () => {
+    const { data } = await supabase.auth.getUser();
+    if (data.user) throw redirect({ to: '/band' });
+  },
   head: () => ({
     meta: [
       { title: "Inloggen — Setlist" },
@@ -30,21 +35,18 @@ function AuthPage() {
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
 
-  useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => { if (data.session) navigate({ to: "/band" }); });
-    const { data } = supabase.auth.onAuthStateChange((_e, s) => { if (s) navigate({ to: "/band" }); });
-    return () => data.subscription.unsubscribe();
-  }, [navigate]);
-
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
     if (mode === "up") {
-      const { error } = await supabase.auth.signUp({
+      const { data, error } = await supabase.auth.signUp({
         email, password,
         options: { emailRedirectTo: window.location.origin + "/band", data: { display_name: name } },
       });
-      if (error) toast.error(error.message); else toast.success("Account aangemaakt!");
+      if (error) toast.error(error.message); else {
+        toast.success("Account aangemaakt. Je aanmelding wacht op goedkeuring door de beheerder.");
+        if (data.session) await navigate({ to: '/band' });
+      }
     } else {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) {
@@ -53,7 +55,7 @@ function AuthPage() {
         } else if (error.message.toLowerCase().includes("not confirmed")) {
           toast.error("Je e-mail is nog niet bevestigd. Klik op de link in de bevestigingsmail.");
         } else toast.error("Inloggen mislukt: " + error.message);
-      }
+      } else await navigate({ to: '/band' });
     }
     setBusy(false);
   }
@@ -67,6 +69,7 @@ function AuthPage() {
     <main className="flex min-h-screen items-center justify-center px-4">
       <div className="w-full max-w-sm rounded-lg border border-border bg-card p-6">
         <h1 className="font-display text-4xl text-primary">{mode === "in" ? "Inloggen" : "Account maken"}</h1>
+        {mode === 'up' && <p className="mt-3 text-sm text-muted-foreground">Nieuwe accounts krijgen pas toegang na goedkeuring door de beheerder.</p>}
         <div className="mt-4 grid grid-cols-2 gap-2">
           <Button type="button" variant={mode === "in" ? "default" : "outline"} onClick={() => { setMode("in"); setSent(false); }}>Inloggen</Button>
           <Button type="button" variant={mode === "up" ? "default" : "outline"} onClick={() => { setMode("up"); setSent(false); }}>Nieuw account</Button>

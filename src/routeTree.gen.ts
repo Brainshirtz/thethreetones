@@ -12,6 +12,8 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AuthenticatedAccountStatusRouteImport } from './routes/_authenticated/account-status'
+import { Route as AuthenticatedAccountsRouteImport } from './routes/_authenticated/accounts'
 import { Route as AuthenticatedBandRouteImport } from './routes/_authenticated/band'
 import { Route as AuthenticatedSetlistsRouteImport } from './routes/_authenticated/setlists'
 import { Route as AuthenticatedPodiumSetlistIdRouteImport } from './routes/_authenticated/podium.$setlistId'
@@ -29,6 +31,17 @@ const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedAccountStatusRoute =
+  AuthenticatedAccountStatusRouteImport.update({
+    id: '/account-status',
+    path: '/account-status',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAccountsRoute = AuthenticatedAccountsRouteImport.update({
+  id: '/accounts',
+  path: '/accounts',
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedBandRoute = AuthenticatedBandRouteImport.update({
   id: '/band',
@@ -50,6 +63,8 @@ const AuthenticatedPodiumSetlistIdRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/account-status': typeof AuthenticatedAccountStatusRoute
+  '/accounts': typeof AuthenticatedAccountsRoute
   '/band': typeof AuthenticatedBandRoute
   '/setlists': typeof AuthenticatedSetlistsRoute
   '/podium/$setlistId': typeof AuthenticatedPodiumSetlistIdRoute
@@ -57,6 +72,8 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/account-status': typeof AuthenticatedAccountStatusRoute
+  '/accounts': typeof AuthenticatedAccountsRoute
   '/band': typeof AuthenticatedBandRoute
   '/setlists': typeof AuthenticatedSetlistsRoute
   '/podium/$setlistId': typeof AuthenticatedPodiumSetlistIdRoute
@@ -66,20 +83,38 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/_authenticated/account-status': typeof AuthenticatedAccountStatusRoute
+  '/_authenticated/accounts': typeof AuthenticatedAccountsRoute
   '/_authenticated/band': typeof AuthenticatedBandRoute
   '/_authenticated/setlists': typeof AuthenticatedSetlistsRoute
   '/_authenticated/podium/$setlistId': typeof AuthenticatedPodiumSetlistIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/band' | '/setlists' | '/podium/$setlistId'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/account-status'
+    | '/accounts'
+    | '/band'
+    | '/setlists'
+    | '/podium/$setlistId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/band' | '/setlists' | '/podium/$setlistId'
+  to:
+    | '/'
+    | '/auth'
+    | '/account-status'
+    | '/accounts'
+    | '/band'
+    | '/setlists'
+    | '/podium/$setlistId'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/_authenticated/account-status'
+    | '/_authenticated/accounts'
     | '/_authenticated/band'
     | '/_authenticated/setlists'
     | '/_authenticated/podium/$setlistId'
@@ -114,6 +149,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/account-status': {
+      id: '/_authenticated/account-status'
+      path: '/account-status'
+      fullPath: '/account-status'
+      preLoaderRoute: typeof AuthenticatedAccountStatusRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/accounts': {
+      id: '/_authenticated/accounts'
+      path: '/accounts'
+      fullPath: '/accounts'
+      preLoaderRoute: typeof AuthenticatedAccountsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/band': {
       id: '/_authenticated/band'
       path: '/band'
@@ -139,12 +188,16 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAccountStatusRoute: typeof AuthenticatedAccountStatusRoute
+  AuthenticatedAccountsRoute: typeof AuthenticatedAccountsRoute
   AuthenticatedBandRoute: typeof AuthenticatedBandRoute
   AuthenticatedSetlistsRoute: typeof AuthenticatedSetlistsRoute
   AuthenticatedPodiumSetlistIdRoute: typeof AuthenticatedPodiumSetlistIdRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAccountStatusRoute: AuthenticatedAccountStatusRoute,
+  AuthenticatedAccountsRoute: AuthenticatedAccountsRoute,
   AuthenticatedBandRoute: AuthenticatedBandRoute,
   AuthenticatedSetlistsRoute: AuthenticatedSetlistsRoute,
   AuthenticatedPodiumSetlistIdRoute: AuthenticatedPodiumSetlistIdRoute,

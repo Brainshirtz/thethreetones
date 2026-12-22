@@ -7,6 +7,7 @@ import { setlistOptions } from '@/lib/setlists';
 import { ChartViewer } from '@/components/ChartViewer';
 import { PerformanceTools } from '@/components/PerformanceTools';
 import { toast } from 'sonner';
+import { requireApprovedAccount } from '@/lib/account-approval';
 
 export const Route = createFileRoute('/_authenticated/podium/$setlistId')({
  head: () => ({ meta: [
@@ -17,7 +18,9 @@ export const Route = createFileRoute('/_authenticated/podium/$setlistId')({
   { property: 'og:type', content: 'website' },
   { name: 'twitter:card', content: 'summary' },
  ] }),
+ beforeLoad: ({ context }) => requireApprovedAccount(context.user.id),
  loader: ({ context }) => context.queryClient.ensureQueryData(setlistOptions),
+ notFoundComponent: () => <p className="p-8">Deze setlist bestaat niet.</p>,
  component: PodiumPage,
  errorComponent: ({ error }) => <main className="p-8"><p>{error instanceof Error ? error.message : 'Kon podium niet laden.'}</p><Button asChild><Link to="/setlists">Setlists</Link></Button></main>,
 });

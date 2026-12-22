@@ -41,3 +41,4 @@ use the editor.
 - Mount performance tools by song ID and release audio/microphone resources on unmount; navigating the setlist must stop local playback tools.
 - Use Pitchy for microphone pitch detection and parse ChordPro directives before storing imported charts; reliable music logic stays separate from UI controls.
 - Derive autoscroll rate solely from per-song duration; keep duration parsing in the music helpers and editing in DurationControl so the time field and steppers use the same stored seconds.
+- Account access requires account_approvals approval; admin authority lives only in user_roles and review_account checks it in the database. Keep approval guards on every band-content route and restrictive approval RLS on band tables so direct requests cannot bypass the waiting screen.

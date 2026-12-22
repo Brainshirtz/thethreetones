@@ -12,8 +12,10 @@ import { SuggestDialog } from "@/components/SuggestDialog";
 import { ImportDialog } from "@/components/ImportDialog";
 import { SongCard, type SongRow } from "@/components/SongCard";
 import { GENRES, STATUSES, score } from "@/lib/song-options";
+import { requireApprovedAccount } from '@/lib/account-approval';
 
 export const Route = createFileRoute("/_authenticated/band")({
+  beforeLoad: ({ context }) => requireApprovedAccount(context.user.id),
   head: () => ({
     meta: [
       { title: "Mijn band — Setlist" },
@@ -84,6 +86,7 @@ function NoBand() {
 }
 
 function BandHome({ userId, band }: { userId: string; band: { id: string; name: string; invite_code: string; created_by: string } }) {
+  const { isAdmin } = Route.useRouteContext();
   const [status, setStatus] = useState("actief");
   const [genre, setGenre] = useState("alle");
   const [sort, setSort] = useState("score");
@@ -128,6 +131,7 @@ function BandHome({ userId, band }: { userId: string; band: { id: string; name: 
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          {isAdmin && <Button asChild variant="outline" size="sm"><Link to="/accounts">Aanmeldingen beheren</Link></Button>}
           <Button asChild variant="secondary" size="sm"><Link to="/setlists">Setlists</Link></Button>
           <ImportDialog bandId={band.id} userId={userId} />
           <Button variant="outline" size="sm" onClick={() => { navigator.clipboard.writeText(invite); toast.success("Uitnodigingscode gekopieerd"); }}>

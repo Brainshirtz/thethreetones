@@ -27,3 +27,8 @@
 - [x] Tempo per nummer toevoegen; alle 13 ingevoerde speeltijden zijn ongewijzigd.
 - [x] Schermvullend en autoscroll tonen alleen titel, artiest en tekst/akkoorden; bediening terug en autoscroll pauze met tik of Escape.
 - [x] 50 tests en ingelogde desktop/telefooncontrole met gesimuleerde opslag: tempo, speelduurbehoud, transpositie, schermvulling, autoscroll en terughalen van bediening.
+
+# Accountgoedkeuring
+- [x] Beveiligde goedkeuringsstatus en beheerdersrechten; Paul en Bart behouden toegang.
+- [x] Wachtscherm en Pauls goedkeuringspaneel met goedkeuren en afwijzen.
+- [x] 65 tests geslaagd, inclusief geïsoleerde databasecontroles van signup en toegangsregels. Echt tijdelijk testaccount geblokkeerd op band/setlists/podium/beheer; beheerbediening getest met gesimuleerde aanvragen, niet ingelogd als Paul. Alle 18 speeltijden en tempo’s ongewijzigd; build OK.

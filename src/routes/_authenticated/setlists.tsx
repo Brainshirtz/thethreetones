@@ -9,13 +9,16 @@ import { supabase } from '@/integrations/supabase/client';
 import { setlistOptions } from '@/lib/setlists';
 import { moveItem } from '@/lib/charts';
 import { toast } from 'sonner';
+import { requireApprovedAccount } from '@/lib/account-approval';
 export const Route = createFileRoute('/_authenticated/setlists')({
  head: () => ({ meta: [
   { title: 'Setlists — Threetones' }, { name: 'description', content: 'Stel met je band de volgorde voor repetities en optredens samen.' },
   { property: 'og:title', content: 'Setlists — Threetones' }, { property: 'og:description', content: 'De nummers voor je volgende repetitie of optreden.' },
   { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' }
  ] }),
+ beforeLoad: ({ context }) => requireApprovedAccount(context.user.id),
  loader: ({ context }) => context.queryClient.ensureQueryData(setlistOptions),
+ notFoundComponent: () => <p className="p-8">Deze setlist bestaat niet.</p>,
  component: SetlistsPage,
  errorComponent: ({ error }) => <main className="p-8"><p className="text-destructive">{error instanceof Error ? error.message : 'Kon setlists niet laden.'}</p><Button asChild variant="outline" className="mt-4"><Link to="/band">Mijn band</Link></Button></main>,
 });
